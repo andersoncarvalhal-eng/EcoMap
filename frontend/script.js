@@ -189,8 +189,7 @@ async function carregarEcopontos(filtro = "todos") {
 
         if (usandoCache) {
             definirEstadoEcopontos(
-                "API indisponível. Exibindo a última lista salva: " + ecopontos.length
-                    + (ecopontos.length === 1 ? " ecoponto." : " ecopontos."),
+                "API indisponível. Exibindo a última lista salva.",
                 "erro"
             );
         } else if (ecopontos.length === 0) {
@@ -200,10 +199,7 @@ async function carregarEcopontos(filtro = "todos") {
                     : "Nenhum ecoponto encontrado para este material."
             );
         } else {
-            definirEstadoEcopontos(
-                ecopontos.length + (ecopontos.length === 1 ? " ecoponto encontrado." : " ecopontos encontrados."),
-                "sucesso"
-            );
+            definirEstadoEcopontos("Lista de ecopontos carregada.", "sucesso");
         }
     } catch (erro) {
         if (numeroRequisicao !== requisicaoEcopontosAtual) return;
