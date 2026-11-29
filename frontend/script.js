@@ -387,7 +387,7 @@ async function inicializarMapa() {
 
     if (!materiaisCarregados && ecopontos.length > 0) {
         definirEstadoEcopontos(
-            ecopontos.length + " ecopontos carregados, mas não foi possível carregar os filtros de materiais.",
+            "Os ecopontos foram carregados, mas não foi possível carregar os filtros de materiais.",
             "erro"
         );
     }
