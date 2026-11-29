@@ -19,12 +19,31 @@
         poda: "Restos de Poda"
     };
 
+    const messageTimers = new WeakMap();
+
     function showMessage(elementId, message, type = "") {
         const element = document.getElementById(elementId);
         if (!element) return;
+
+        const previousTimer = messageTimers.get(element);
+        if (previousTimer) window.clearTimeout(previousTimer);
+
         element.textContent = message || "";
         element.className = "mensagem-feedback" + (type ? " " + type : "");
         element.setAttribute("role", type === "erro" ? "alert" : "status");
+
+        if (message && type === "sucesso") {
+            const timer = window.setTimeout(() => {
+                if (element.textContent === message) {
+                    element.textContent = "";
+                    element.className = "mensagem-feedback";
+                }
+                messageTimers.delete(element);
+            }, 4000);
+            messageTimers.set(element, timer);
+        } else {
+            messageTimers.delete(element);
+        }
     }
 
     function setBusy(form, busy, label) {
