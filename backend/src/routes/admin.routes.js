@@ -135,9 +135,9 @@ export function createAdminRouter({ db = pool, secret } = {}) {
               "LEFT(c.conteudo, 140)::text, c.data_cadastro, u.nome::text " +
               "FROM comentarios c " +
               "INNER JOIN usuarios u ON u.id = c.usuario_id " +
-              "WHERE c.ativo = TRUE " +
               "LEFT JOIN ecopontos e ON e.id = c.ecoponto_id " +
               "LEFT JOIN publicacoes p ON p.id = c.publicacao_id " +
+              "WHERE c.ativo = TRUE " +
             "UNION ALL " +
             "SELECT 'MODERACAO'::text, COALESCE(e.nome, p.titulo, 'Conteúdo')::text, " +
               "('Comentário ' || LOWER(c.status))::text, c.moderado_em, " +
