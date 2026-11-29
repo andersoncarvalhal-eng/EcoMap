@@ -96,6 +96,7 @@ Todas as rotas abaixo exigem JWT Bearer válido e perfil ADMIN confirmado no ban
 - `GET /api/v1/admin/comentarios?status=PENDENTE`: fila de comentários para moderação.
 - `PATCH /api/v1/admin/comentarios/:id`: aprova ou rejeita um comentário.
 - `DELETE /api/v1/admin/comentarios/:id`: oculta um comentário sem apagar o histórico.
+- `DELETE /api/v1/admin/comentarios`: oculta todos os comentários ativos de uma vez, preservando o histórico.
 - `GET /api/v1/admin/avaliacoes?status=PENDENTE`: fila de avaliações para moderação.
 - `PATCH /api/v1/admin/avaliacoes/:id`: aprova ou rejeita uma avaliação.
 
