@@ -1237,3 +1237,295 @@ select {
         transition: none !important;
     }
 }
+
+
+/* ==========================================================================
+   ACESSIBILIDADE, CORES DOS ECOPONTOS E ALINHAMENTO FINAL
+   ========================================================================== */
+
+[hidden] {
+    display: none !important;
+}
+
+/* Legenda compacta: cada cor corresponde a uma categoria de resíduo. */
+.legenda-mapa {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--em-linha);
+    border-radius: 9px;
+    background: #fbfcfa;
+    text-align: center;
+}
+
+.legenda-mapa summary {
+    display: flex;
+    min-height: 25px;
+    align-items: center;
+    justify-content: center;
+    color: #526157;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    list-style: none;
+    text-align: center;
+}
+
+.legenda-mapa summary::-webkit-details-marker {
+    display: none;
+}
+
+.legenda-mapa summary::after {
+    margin-left: 7px;
+    color: var(--em-verde);
+    content: "+";
+    font-size: 16px;
+    line-height: 1;
+}
+
+.legenda-mapa[open] summary::after {
+    content: "−";
+}
+
+.legenda-mapa-itens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+    margin-top: 11px;
+    text-align: left;
+}
+
+.legenda-mapa-itens span {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 7px;
+    color: #5e6b61;
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.legenda-mapa-itens i {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    border: 1px solid rgba(36, 52, 43, 0.10);
+    border-radius: 50%;
+    background: var(--cor-legenda);
+    box-shadow: 0 1px 2px rgba(28, 43, 34, 0.16);
+}
+
+.legenda-mapa > p {
+    margin: 10px 0 0;
+    color: #7a857c;
+    font-size: 9px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+/* Mensagens da localização ficam junto ao botão, sem alertas intrusivos. */
+.estado-localizacao {
+    margin: 8px 0 0;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.estado-localizacao.sucesso {
+    border-color: #d4e7d9;
+    background: #eff7f0;
+    color: #286747;
+}
+
+.estado-localizacao.aviso {
+    border-color: #eadfbd;
+    background: #fbf6e9;
+    color: #80601f;
+}
+
+.estado-localizacao.erro {
+    border-color: #efd9d5;
+    background: #fbf1ef;
+    color: #984c42;
+}
+
+/* Marcadores multicoloridos, escolhidos pelo material aceito no ecoponto. */
+.ecomap-marker svg path {
+    fill: var(--cor-marcador, #245d48);
+}
+
+.ecomap-marker-symbol {
+    top: 10px;
+    display: grid;
+    width: 23px;
+    height: 23px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-family: "Segoe UI Symbol", "Segoe UI Emoji", "Arial Unicode MS", sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(16, 49, 34, 0.22);
+}
+
+.ecomap-marker-icon.ecomap-marker-aberto .ecomap-marker svg path {
+    filter: brightness(0.86);
+}
+
+/* Avaliações: cabeçalho, nota, comentários e formulário centralizados. */
+#aba-avaliacoes .header-avaliacoes {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: 42px;
+    padding-left: 42px;
+    text-align: center;
+}
+
+#aba-avaliacoes .header-avaliacoes h2 {
+    flex: 1 1 auto;
+    margin: 0;
+    text-align: center;
+}
+
+#aba-avaliacoes .header-avaliacoes .btn-voltar {
+    position: absolute;
+    left: 12px;
+}
+
+#aba-avaliacoes .lista-avaliacoes,
+#aba-avaliacoes .comentario-card,
+#aba-avaliacoes .form-avaliacao,
+#aba-avaliacoes .avaliacao-login-gate {
+    text-align: center;
+}
+
+#aba-avaliacoes .comentario-header {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+#aba-avaliacoes .estrelas-exibicao,
+#aba-avaliacoes .estrelas-input {
+    justify-content: center;
+}
+
+#aba-avaliacoes .comentario-texto,
+#aba-avaliacoes .form-avaliacao h3,
+#aba-avaliacoes .form-avaliacao .campo-label,
+#aba-avaliacoes .form-avaliacao .mensagem-feedback,
+#aba-avaliacoes .estado-avaliacoes {
+    text-align: center;
+}
+
+#aba-avaliacoes .area-texto {
+    text-align: center;
+}
+
+#aba-avaliacoes .avaliacao-login-gate {
+    max-width: 390px;
+    margin: 0 auto;
+}
+
+#aba-avaliacoes .avaliacao-login-gate > .material-symbols-rounded {
+    display: inline-grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: var(--em-verde-claro);
+    color: var(--em-verde);
+    font-size: 23px;
+}
+
+#aba-avaliacoes .avaliacao-login-gate h3 {
+    margin: 0 0 7px;
+    color: var(--em-texto);
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+}
+
+#aba-avaliacoes .avaliacao-login-gate p {
+    margin: 0 0 14px;
+    color: var(--em-texto-suave);
+    font-size: 12px;
+    line-height: 1.55;
+    text-align: center;
+}
+
+/* Administração e conta: títulos, indicadores e ações alinhados ao centro. */
+.account-section-heading,
+.account-section-heading > div,
+.admin-list-heading,
+.admin-list-heading h4,
+.admin-metric,
+.admin-dashboard-rating,
+.admin-moderation-summary > div,
+.admin-moderation-tabs {
+    text-align: center;
+}
+
+.admin-list-heading {
+    justify-content: center;
+}
+
+.admin-list-card,
+.moderation-card {
+    text-align: center;
+}
+
+.admin-list-card h4,
+.admin-list-card p,
+.admin-list-card .admin-moderation-content,
+.admin-list-card .admin-point-address,
+.admin-list-card .admin-point-coordinates,
+.admin-list-card .admin-rating-stars {
+    text-align: center;
+}
+
+.admin-list-card .account-list-meta,
+.admin-list-card .account-card-actions,
+.admin-toolbar-actions,
+.admin-form-actions {
+    justify-content: center;
+}
+
+.admin-view .admin-search-label,
+.admin-view .campo-label {
+    text-align: center;
+}
+
+.admin-view .input-form {
+    text-align: center;
+}
+
+.mensagem-feedback,
+.estado-avaliacoes {
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .legenda-mapa-itens {
+        gap: 7px 8px;
+    }
+
+    .legenda-mapa-itens span {
+        font-size: 9px;
+    }
+
+    #aba-avaliacoes .header-avaliacoes {
+        padding-right: 36px;
+        padding-left: 36px;
+    }
+}
