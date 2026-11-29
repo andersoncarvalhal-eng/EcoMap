@@ -119,7 +119,31 @@ test("POST /api/v1/ecopontos/:id/avaliacoes grava nota e comentário para modera
     assert.equal(response.status, 201);
     assert.match(savedSql, /ON CONFLICT \(ecoponto_id, usuario_id\)/);
     assert.match(savedSql, /INSERT INTO comentarios/);
+    assert.match(savedSql, /'PENDENTE'/);
+    assert.match(savedSql, /moderado_por = NULL/);
     assert.deepEqual(savedValues, [ECO_ID, USER_ID, 5, "Local organizado."]);
     assert.equal(body.comentario_moderado, true);
+  });
+});
+
+
+test("GET /api/v1/ecopontos/:id/avaliacoes exibe somente notas aprovadas", async () => {
+  const db = {
+    async query(sql, values) {
+      if (sql.includes("SELECT id FROM ecopontos")) {
+        assert.deepEqual(values, [ECO_ID]);
+        return { rows: [{ id: ECO_ID }], rowCount: 1 };
+      }
+      assert.match(sql, /a\.status = 'APROVADO'/);
+      return { rows: [{ id: "review-approved", nota: 5 }], rowCount: 1 };
+    }
+  };
+
+  await withServer(reviewsApp(db), async (baseUrl) => {
+    const response = await fetch(baseUrl + "/api/v1/ecopontos/" + ECO_ID + "/avaliacoes");
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.avaliacoes.length, 1);
+    assert.equal(body.avaliacoes[0].id, "review-approved");
   });
 });
