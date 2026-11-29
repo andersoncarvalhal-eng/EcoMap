@@ -183,6 +183,9 @@
                         <button type="button" class="account-nav-btn" data-account-view="reviews" aria-pressed="false">
                             <span class="material-symbols-rounded">star</span> Avaliações
                         </button>
+                        <button type="button" id="btn-admin-tab" class="account-nav-btn" data-account-view="admin" aria-pressed="false" hidden>
+                            <span class="material-symbols-rounded">admin_panel_settings</span> Administração
+                        </button>
                         <button type="button" class="account-nav-btn" data-account-view="security" aria-pressed="false">
                             <span class="material-symbols-rounded">shield</span> Segurança
                         </button>
@@ -249,6 +252,94 @@
                             </div>
                         </section>
 
+                        <section class="account-view admin-view" data-account-panel="admin" hidden>
+                            <div class="account-section-heading">
+                                <div>
+                                    <h3>Painel administrativo</h3>
+                                    <p>Gerencie os ecopontos publicados no EcoMap São Luís.</p>
+                                </div>
+                            </div>
+
+                            <div class="admin-metrics" aria-label="Resumo dos ecopontos">
+                                <article class="admin-metric">
+                                    <span>Total cadastrados</span>
+                                    <strong id="admin-total">0</strong>
+                                </article>
+                                <article class="admin-metric">
+                                    <span>Ativos</span>
+                                    <strong id="admin-ativos">0</strong>
+                                </article>
+                                <article class="admin-metric">
+                                    <span>Inativos</span>
+                                    <strong id="admin-inativos">0</strong>
+                                </article>
+                            </div>
+
+                            <div class="admin-toolbar">
+                                <label class="admin-search-label" for="admin-busca">Buscar ecoponto</label>
+                                <input id="admin-busca" class="input-form" type="search" maxlength="100" placeholder="Nome ou endereço">
+                                <div class="admin-toolbar-actions">
+                                    <button type="button" id="admin-btn-buscar" class="btn-secundario">Buscar</button>
+                                    <button type="button" id="admin-btn-atualizar" class="btn-secundario">Atualizar lista</button>
+                                </div>
+                            </div>
+
+                            <section class="admin-form-card">
+                                <div class="account-section-heading">
+                                    <div>
+                                        <h4 id="admin-form-title">Cadastrar ecoponto</h4>
+                                        <p>Preencha os dados e selecione os materiais aceitos.</p>
+                                    </div>
+                                </div>
+                                <form id="admin-ecoponto-form" class="account-form">
+                                    <label class="campo-label" for="admin-nome">Nome do ecoponto</label>
+                                    <input id="admin-nome" class="input-form" type="text" minlength="2" maxlength="180" required>
+
+                                    <label class="campo-label" for="admin-endereco">Endereço completo</label>
+                                    <input id="admin-endereco" class="input-form" type="text" minlength="2" maxlength="1000" required>
+
+                                    <div class="admin-coordinate-grid">
+                                        <div>
+                                            <label class="campo-label" for="admin-latitude">Latitude</label>
+                                            <input id="admin-latitude" class="input-form" type="number" min="-90" max="90" step="any" required>
+                                        </div>
+                                        <div>
+                                            <label class="campo-label" for="admin-longitude">Longitude</label>
+                                            <input id="admin-longitude" class="input-form" type="number" min="-180" max="180" step="any" required>
+                                        </div>
+                                    </div>
+
+                                    <label class="campo-label" for="admin-horario">Horário de funcionamento</label>
+                                    <input id="admin-horario" class="input-form" type="text" minlength="2" maxlength="160" placeholder="Segunda a sábado, 7h às 19h" required>
+
+                                    <label class="campo-label" for="admin-contato">Contato (opcional)</label>
+                                    <input id="admin-contato" class="input-form" type="text" maxlength="80" placeholder="Telefone ou informação de contato">
+
+                                    <fieldset class="admin-materials-fieldset">
+                                        <legend class="campo-label">Materiais aceitos</legend>
+                                        <div id="admin-materiais" class="admin-materials-grid">
+                                            <p class="estado-avaliacoes">Carregando materiais...</p>
+                                        </div>
+                                    </fieldset>
+
+                                    <p id="admin-form-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                                    <div class="admin-form-actions">
+                                        <button type="submit" id="admin-btn-salvar" class="btn-primario">Cadastrar ecoponto</button>
+                                        <button type="button" id="admin-btn-cancelar" class="btn-secundario" hidden>Cancelar edição</button>
+                                    </div>
+                                </form>
+                            </section>
+
+                            <div class="admin-list-heading">
+                                <h4>Ec opontos cadastrados</h4>
+                                <span id="admin-list-status" class="admin-list-status" role="status" aria-live="polite"></span>
+                            </div>
+                            <div id="admin-lista-ecopontos" class="account-list admin-list" aria-live="polite" aria-busy="false">
+                                <p class="estado-avaliacoes">Abra esta área para carregar os ecopontos.</p>
+                            </div>
+                            <p id="admin-message" class="mensagem-feedback account-message" role="status" aria-live="polite"></p>
+                        </section>
+
                         <section class="account-view" data-account-panel="security" hidden>
                             <div class="account-section-heading">
                                 <div><h3>Segurança</h3><p>Altere sua senha para proteger sua conta.</p></div>
@@ -311,5 +402,6 @@
     <script src="script.js"></script>
     <script src="auth.js"></script>
     <script src="account.js"></script>
+    <script src="admin.js"></script>
 </body>
 </html>
