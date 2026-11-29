@@ -1,4 +1,5 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { pool } from "../db/pool.js";
 import { createRequireAuth } from "../middleware/auth.middleware.js";
 
@@ -15,6 +16,16 @@ function databaseUnavailable(res, error) {
 export function createReviewsRouter({ db = pool, secret } = {}) {
   const router = Router();
   const requireAuth = createRequireAuth({ db, secret });
+  const reviewLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      error: "TOO_MANY_REVIEW_ATTEMPTS",
+      message: "Muitas avaliações enviadas. Aguarde antes de tentar novamente."
+    }
+  });
 
   router.get("/ecopontos/:id/avaliacoes", async (req, res) => {
     if (!UUID_PATTERN.test(req.params.id)) {
@@ -59,7 +70,7 @@ export function createReviewsRouter({ db = pool, secret } = {}) {
     }
   });
 
-  router.post("/ecopontos/:id/avaliacoes", requireAuth, async (req, res) => {
+  router.post("/ecopontos/:id/avaliacoes", requireAuth, reviewLimiter, async (req, res) => {
     if (!UUID_PATTERN.test(req.params.id)) {
       return res.status(400).json({
         error: "INVALID_ECOPONTO_ID",
@@ -93,7 +104,7 @@ export function createReviewsRouter({ db = pool, secret } = {}) {
           "  SELECT id FROM ecopontos WHERE id = $1 AND ativo = TRUE" +
           "), avaliacao AS (" +
           "  INSERT INTO avaliacoes_ecoponto (ecoponto_id, usuario_id, nota) " +
-          "  SELECT ponto.id, $2, $3 FROM ponto " +
+          "  SELECT ponto.id, $2, $3 FROM ponto WHERE TRUE " +
           "  ON CONFLICT (ecoponto_id, usuario_id) " +
           "  DO UPDATE SET nota = EXCLUDED.nota " +
           "  RETURNING id, ecoponto_id, usuario_id, nota, data_atualizacao" +
