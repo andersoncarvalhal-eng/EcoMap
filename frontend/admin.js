@@ -76,7 +76,7 @@
         button.className = className || "";
         button.textContent = label;
         button.disabled = disabled;
-        button.addEventListener("click", onClick);
+        button.addEventListener("click", () => onClick(button));
         parent.appendChild(button);
         return button;
     }
