@@ -1,15 +1,37 @@
+
 import { Router } from "express";
+import {
+  checkDatabaseConnection,
+  isDatabaseConfigured
+} from "../db/pool.js";
 
 const router = Router();
 
-// Este endpoint verifica somente se o processo da API está respondendo.
-// A verificação do PostgreSQL será adicionada quando o banco for criado.
-router.get("/", (_req, res) => {
+router.get("/", async (_req, res) => {
+  let database = "not_configured";
+
+  if (isDatabaseConfigured) {
+    try {
+      database = await checkDatabaseConnection();
+    } catch (error) {
+      console.error(
+        "Falha na verificação do PostgreSQL:",
+        error.message
+      );
+
+      database = "unavailable";
+    }
+  }
+
+  const status = database === "unavailable"
+    ? "degraded"
+    : "ok";
+
   res.status(200).json({
-    status: "ok",
+    status,
     service: "ecomap-api",
     timestamp: new Date().toISOString(),
-    database: "not_configured"
+    database
   });
 });
 
