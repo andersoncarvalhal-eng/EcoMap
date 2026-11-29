@@ -1036,6 +1036,33 @@ select {
     color: #3e6650;
 }
 
+/* Tablets e notebooks compactos: preserva área útil do mapa sem apertar o painel. */
+@media (min-width: 601px) and (max-width: 900px) {
+    .painel-flutuante {
+        top: 14px;
+        left: 14px;
+        width: min(380px, calc(100vw - 28px));
+        max-height: calc(100dvh - 28px);
+    }
+
+    #cabecalho-painel {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .abas-nav {
+        padding-right: 9px;
+        padding-left: 9px;
+    }
+
+    .filtros,
+    .form-login,
+    .info-texto {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+}
+
 /* Celular: gaveta inferior compacta e mapa livre na área restante. */
 @media (max-width: 600px) {
     .painel-flutuante {
