@@ -208,7 +208,7 @@ export function createAdminRouter({ db = pool, secret } = {}) {
           "SELECT u.id, u.nome, u.email, u.telefone, u.tipo, u.ativo, u.data_cadastro, " +
             "COUNT(DISTINCT f.ecoponto_id)::integer AS favoritos, " +
             "COUNT(DISTINCT a.id)::integer AS avaliacoes, " +
-            "COUNT(DISTINCT c.id)::integer AS comentarios " +
+            "COUNT(DISTINCT c.id) FILTER (WHERE c.ativo = TRUE)::integer AS comentarios " +
             "FROM usuarios u " +
             "LEFT JOIN ecopontos_favoritos f ON f.usuario_id = u.id " +
             "LEFT JOIN avaliacoes_ecoponto a ON a.usuario_id = u.id " +
