@@ -39,7 +39,7 @@ export function createRequireAuth({ db = pool, secret } = {}) {
     let result;
     try {
       result = await db.query(
-        "SELECT id, tipo, ativo FROM usuarios WHERE id = $1 LIMIT 1",
+        "SELECT id, nome, email, tipo, ativo FROM usuarios WHERE id = $1 LIMIT 1",
         [payload.sub]
       );
     } catch (error) {
@@ -60,6 +60,8 @@ export function createRequireAuth({ db = pool, secret } = {}) {
 
     req.auth = {
       userId: user.id,
+      nome: user.nome,
+      email: user.email,
       role: user.tipo
     };
 
