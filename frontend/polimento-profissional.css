@@ -55,7 +55,7 @@ button {
 }
 
 #mapa .leaflet-tile-pane {
-    filter: none;
+    filter: saturate(0.84) contrast(0.99) brightness(1.015);
 }
 
 .leaflet-container {
@@ -962,15 +962,19 @@ select {
     transition: fill 150ms ease;
 }
 
-.ecomap-marker > .material-symbols-rounded {
+.ecomap-marker-symbol {
     position: absolute;
-    top: 11px;
+    top: 10px;
     left: 50%;
+    display: block;
     color: #ffffff;
-    font-size: 19px;
+    font-family: "Segoe UI Symbol", "Arial Unicode MS", Arial, sans-serif;
+    font-size: 21px;
+    font-weight: 700;
     line-height: 1;
+    white-space: nowrap;
     transform: translateX(-50%);
-    font-variation-settings: "FILL" 0, "wght" 600, "GRAD" 0, "opsz" 24;
+    text-shadow: 0 1px 1px rgba(16, 49, 34, 0.16);
 }
 
 .ecomap-marker-icon:hover .ecomap-marker {
