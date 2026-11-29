@@ -1,4 +1,5 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { pool } from "../db/pool.js";
 import { hashPassword, isValidPassword, verifyPassword } from "../auth/password.js";
 import { createRequireAuth } from "../middleware/auth.middleware.js";
@@ -27,6 +28,16 @@ function publicProfile(row) {
 export function createAccountRouter({ db = pool, secret } = {}) {
   const router = Router();
   const requireAuth = createRequireAuth({ db, secret });
+  const passwordChangeLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      error: "TOO_MANY_PASSWORD_ATTEMPTS",
+      message: "Muitas tentativas de alteração de senha. Aguarde 15 minutos."
+    }
+  });
 
   router.get("/me/resumo", requireAuth, async (req, res) => {
     try {
@@ -109,7 +120,7 @@ export function createAccountRouter({ db = pool, secret } = {}) {
     }
   });
 
-  router.patch("/me/senha", requireAuth, async (req, res) => {
+  router.patch("/me/senha", requireAuth, passwordChangeLimiter, async (req, res) => {
     const senhaAtual = req.body?.senha_atual;
     const novaSenha = req.body?.nova_senha;
 
