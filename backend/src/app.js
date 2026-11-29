@@ -1,8 +1,8 @@
-
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import healthRoutes from "./routes/health.routes.js";
+import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
 
@@ -13,6 +13,8 @@ const allowedOrigins = (process.env.FRONTEND_ORIGINS ||
   .filter(Boolean);
 
 app.disable("x-powered-by");
+// Render runs the service behind one trusted reverse proxy.
+app.set("trust proxy", 1);
 app.use(helmet());
 
 app.use(cors({
@@ -41,6 +43,7 @@ app.get("/api/v1", (_req, res) => {
 });
 
 app.use("/api/v1/health", healthRoutes);
+app.use("/api/v1", authRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({
@@ -73,6 +76,7 @@ app.use((error, _req, res, next) => {
     });
   }
 
+  console.error("Erro não tratado na API:", error.message);
   return res.status(500).json({
     error: "INTERNAL_SERVER_ERROR",
     message: "Ocorreu um erro interno. Tente novamente."
