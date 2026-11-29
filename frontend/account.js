@@ -76,6 +76,9 @@
         if (viewName === "favorites") loadFavorites();
         if (viewName === "reviews") loadReviews();
         if (viewName === "profile") loadProfile();
+        if (viewName === "admin") {
+            window.dispatchEvent(new Event("ecomap:admin-view"));
+        }
     }
 
     function emptyState(container, message) {
