@@ -135,6 +135,7 @@ export function createAdminRouter({ db = pool, secret } = {}) {
               "LEFT(c.conteudo, 140)::text, c.data_cadastro, u.nome::text " +
               "FROM comentarios c " +
               "INNER JOIN usuarios u ON u.id = c.usuario_id " +
+              "WHERE c.ativo = TRUE " +
               "LEFT JOIN ecopontos e ON e.id = c.ecoponto_id " +
               "LEFT JOIN publicacoes p ON p.id = c.publicacao_id " +
             "UNION ALL " +
@@ -145,7 +146,7 @@ export function createAdminRouter({ db = pool, secret } = {}) {
               "LEFT JOIN ecopontos e ON e.id = c.ecoponto_id " +
               "LEFT JOIN publicacoes p ON p.id = c.publicacao_id " +
               "LEFT JOIN usuarios m ON m.id = c.moderado_por " +
-              "WHERE c.moderado_em IS NOT NULL " +
+              "WHERE c.moderado_em IS NOT NULL AND c.ativo = TRUE " +
             "UNION ALL " +
             "SELECT 'MODERACAO_AVALIACAO'::text, e.nome::text, " +
               "('Avaliação ' || LOWER(a.status))::text, a.moderado_em, " +
@@ -341,7 +342,8 @@ export function createAdminRouter({ db = pool, secret } = {}) {
           "LEFT JOIN ecopontos e ON e.id = c.ecoponto_id " +
           "LEFT JOIN publicacoes p ON p.id = c.publicacao_id " +
           "LEFT JOIN usuarios m ON m.id = c.moderado_por " +
-          "WHERE ($1::varchar IS NULL OR c.status = $1) " +
+          "WHERE c.ativo = TRUE " +
+          "AND ($1::varchar IS NULL OR c.status = $1) " +
           "AND ($2::text IS NULL OR c.conteudo ILIKE '%' || $2 || '%' " +
           "OR COALESCE(e.nome, p.titulo, '') ILIKE '%' || $2 || '%') " +
           "ORDER BY CASE WHEN c.status = 'PENDENTE' THEN 0 ELSE 1 END, c.data_cadastro DESC " +
@@ -402,6 +404,25 @@ export function createAdminRouter({ db = pool, secret } = {}) {
       return res.status(200).json({
         message: "Comentário excluído da exibição pública. O histórico administrativo foi preservado.",
         id: result.rows[0].id
+      });
+    } catch (error) {
+      return unavailable(res, error);
+    }
+  });
+
+  router.delete("/admin/comentarios", ...requireAdministrator, async (req, res) => {
+    try {
+      const result = await db.query(
+        "UPDATE comentarios SET ativo = FALSE, moderado_por = $1, moderado_em = NOW() " +
+          "WHERE ativo = TRUE RETURNING id",
+        [req.auth.userId]
+      );
+      const total = Number.isInteger(result.rowCount) ? result.rowCount : result.rows.length;
+      return res.status(200).json({
+        message: total > 0
+          ? "Todos os comentários ativos foram removidos da exibição pública. O histórico foi preservado."
+          : "Não havia comentários ativos para excluir.",
+        total_excluidos: total
       });
     } catch (error) {
       return unavailable(res, error);
