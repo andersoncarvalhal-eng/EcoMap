@@ -1,0 +1,21 @@
+# Node
+node_modules/
+**/node_modules/
+
+# Secrets and environment files
+.env
+.env.*
+!**/.env.example
+
+# Logs and test output
+*.log
+coverage/
+
+# Uploads generated at runtime (future API)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

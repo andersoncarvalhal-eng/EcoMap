@@ -1,0 +1,69 @@
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import healthRoutes from "./routes/health.routes.js";
+
+const app = express();
+
+const allowedOrigins = (process.env.FRONTEND_ORIGINS ||
+  "http://localhost:5500,http://127.0.0.1:5500")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.disable("x-powered-by");
+app.use(helmet());
+
+app.use(cors({
+  origin(origin, callback) {
+    // Requisições sem Origin (ex.: health check, curl e chamadas internas).
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    const error = new Error("Origem não autorizada pelo CORS.");
+    error.code = "CORS_ORIGIN_DENIED";
+    return callback(error);
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+app.use(express.json({ limit: "100kb" }));
+
+app.get("/api/v1", (_req, res) => {
+  res.status(200).json({
+    name: "EcoMap São Luís API",
+    version: "v1",
+    status: "initialized"
+  });
+});
+
+app.use("/api/v1/health", healthRoutes);
+
+app.use((_req, res) => {
+  res.status(404).json({
+    error: "ROUTE_NOT_FOUND",
+    message: "A rota solicitada não existe."
+  });
+});
+
+app.use((error, _req, res, _next) => {
+  if (res.headersSent) return;
+
+  if (error.code === "CORS_ORIGIN_DENIED") {
+    return res.status(403).json({
+      error: "CORS_ORIGIN_DENIED",
+      message: "Esta origem não está autorizada a acessar a API."
+    });
+  }
+
+  // Não expor detalhes internos ou segredos nas respostas públicas.
+  return res.status(500).json({
+    error: "INTERNAL_SERVER_ERROR",
+    message: "Ocorreu um erro interno. Tente novamente."
+  });
+});
+
+export default app;
