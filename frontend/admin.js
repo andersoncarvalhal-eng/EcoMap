@@ -578,22 +578,27 @@
             meta.className = "account-list-meta";
             addText(meta, "span", "account-chip " + (item.status === "PENDENTE" ? "admin-chip-pending" : ""),
                 item.status || "Sem situação");
+            if (moderationType === "comentarios" && item.ativo === false) {
+                addText(meta, "span", "account-chip admin-chip-inactive", "Excluído da exibição pública");
+            }
             if (item.moderador) addText(meta, "span", "account-chip", "Moderado por " + item.moderador);
             card.appendChild(meta);
 
             const actions = document.createElement("div");
             actions.className = "account-card-actions";
             const kind = moderationType;
-            if (item.status !== "APROVADO") {
+            const comentarioAtivo = kind !== "comentarios" || item.ativo !== false;
+
+            if (comentarioAtivo && item.status !== "APROVADO") {
                 addButton(actions, "Aprovar", "primary", () => moderateItem(kind, item, "APROVADO"));
             }
-            if (item.status !== "REJEITADO") {
+            if (comentarioAtivo && item.status !== "REJEITADO") {
                 addButton(actions, "Rejeitar", "danger", () => moderateItem(kind, item, "REJEITADO"));
             }
-            if (kind === "comentarios" && item.ativo) {
-                addButton(actions, "Ocultar", "danger", () => hideComment(item));
+            if (kind === "comentarios" && item.ativo !== false) {
+                addButton(actions, "Excluir", "danger", () => deleteComment(item));
             }
-            card.appendChild(actions);
+            if (actions.childElementCount > 0) card.appendChild(actions);
             moderationList.appendChild(card);
         });
     }
@@ -616,17 +621,28 @@
         }
     }
 
-    async function hideComment(item) {
-        if (!window.confirm("Ocultar este comentário sem apagar seu histórico?")) return;
+    async function deleteComment(item) {
+        if (!window.confirm(
+            "Excluir este comentário da exibição pública? O registro será preservado no histórico administrativo."
+        )) return;
+
         try {
             const result = await request("/admin/comentarios/" + encodeURIComponent(item.id), {
                 method: "DELETE"
             });
-            setMessage("admin-moderacao-message", result.message || "Comentário ocultado.", "sucesso");
             await loadModeration();
             await loadDashboard();
+            setMessage(
+                "admin-moderacao-message",
+                result.message || "Comentário excluído da exibição pública. Histórico preservado.",
+                "sucesso"
+            );
         } catch (error) {
-            setMessage("admin-moderacao-message", error.message || "Não foi possível ocultar o comentário.", "erro");
+            setMessage(
+                "admin-moderacao-message",
+                error.message || "Não foi possível excluir o comentário.",
+                "erro"
+            );
         }
     }
 
