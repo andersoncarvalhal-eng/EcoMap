@@ -123,7 +123,6 @@ L.control.scale({
     maxWidth: 100
 }).addTo(mapa);
 
-// Base cartográfica clara do CARTO (Positron), com créditos mantidos no mapa.
 // Camada cartográfica pública do OpenStreetMap.
 // A URL oficial evita o endpoint CARTO que passou a devolver tiles "API KEY REQUIRED".
 const camadaCartografica = L.tileLayer(
@@ -668,7 +667,7 @@ function renderizarAvaliacoes(ponto, avaliacoes, container) {
         return;
     }
 
-    [...avaliacoes].reverse().forEach((avaliacao) => {
+    avaliacoes.forEach((avaliacao) => {
         const card = document.createElement("article");
         card.className = "comentario-card";
 
