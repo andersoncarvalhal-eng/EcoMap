@@ -433,27 +433,51 @@ function restaurarBotaoLocalizacao(botao, htmlOriginal) {
     botao.innerHTML = htmlOriginal;
 }
 
-function mensagemErroGeolocalizacao(erro) {
-    if (erro?.code === 1) {
-        return "A localização foi bloqueada. Permita o acesso à localização nas configurações do navegador e tente novamente.";
+function politicaBloqueiaGeolocalizacao() {
+    const politica = document.permissionsPolicy || document.featurePolicy;
+    if (!politica || typeof politica.allowsFeature !== "function") return false;
+
+    try {
+        return !politica.allowsFeature("geolocation");
+    } catch (_erro) {
+        return false;
     }
-    if (erro?.code === 2) {
-        return "O dispositivo não conseguiu determinar sua posição. Ative os serviços de localização do Windows ou do celular.";
-    }
-    if (erro?.code === 3) {
-        return "A localização demorou mais que o esperado. Tente novamente em um local com melhor sinal.";
-    }
-    return "Não foi possível obter sua localização. Confira as permissões do navegador e tente novamente.";
 }
 
-elementosPainel.btnLocalizacao.addEventListener("click", function() {
+async function consultarPermissaoGeolocalizacao() {
+    if (!navigator.permissions || typeof navigator.permissions.query !== "function") {
+        return null;
+    }
+
+    try {
+        const permissao = await navigator.permissions.query({ name: "geolocation" });
+        return permissao.state || null;
+    } catch (_erro) {
+        return null;
+    }
+}
+
+function mensagemErroGeolocalizacao(erro) {
+    if (erro?.code === 1) {
+        return "O acesso à localização foi negado. No Chrome ou Edge, clique no ícone à esquerda do endereço do site, abra Configurações do site, altere Localização para Permitir e recarregue a página. Confira também se a Localização do Windows está ativada.";
+    }
+    if (erro?.code === 2) {
+        return "O Windows ou o dispositivo não conseguiu determinar sua posição. Ative Configurações > Privacidade e segurança > Localização no Windows e tente novamente.";
+    }
+    if (erro?.code === 3) {
+        return "A localização demorou mais que o esperado. Confira a conexão, os serviços de localização do Windows e tente novamente.";
+    }
+    return "Não foi possível obter sua localização. Confira as permissões do navegador, o HTTPS e os serviços de localização do dispositivo.";
+}
+
+elementosPainel.btnLocalizacao.addEventListener("click", async function() {
     const botao = this;
     const htmlOriginal = botao.innerHTML;
 
     if (window.isSecureContext === false
         && !["localhost", "127.0.0.1"].includes(window.location.hostname)) {
         definirEstadoLocalizacao(
-            "A localização só funciona em uma conexão segura (HTTPS). Abra o endereço seguro do EcoMap.",
+            "O navegador bloqueia a localização em endereços HTTP. Abra o EcoMap usando HTTPS ou localhost.",
             "erro"
         );
         return;
@@ -462,7 +486,7 @@ elementosPainel.btnLocalizacao.addEventListener("click", function() {
     if (!navigator.geolocation
         || typeof navigator.geolocation.getCurrentPosition !== "function") {
         definirEstadoLocalizacao(
-            "Este navegador não oferece suporte à localização. Experimente uma versão atualizada do Chrome ou Edge.",
+            "Este navegador não disponibiliza localização. Atualize o Chrome ou Edge e tente novamente.",
             "erro"
         );
         return;
@@ -471,9 +495,30 @@ elementosPainel.btnLocalizacao.addEventListener("click", function() {
     botao.disabled = true;
     botao.setAttribute("aria-busy", "true");
     botao.innerHTML = '<span class="material-symbols-rounded">hourglass_empty</span> Localizando...';
-    definirEstadoLocalizacao("Aguardando autorização e localização do dispositivo...");
+    definirEstadoLocalizacao("Verificando a permissão do navegador...");
 
     try {
+        if (politicaBloqueiaGeolocalizacao()) {
+            definirEstadoLocalizacao(
+                "A política de segurança do servidor que hospeda esta página está bloqueando a geolocalização. É necessário permitir geolocation para a origem do EcoMap no cabeçalho Permissions-Policy do site.",
+                "erro"
+            );
+            restaurarBotaoLocalizacao(botao, htmlOriginal);
+            return;
+        }
+
+        const estadoPermissao = await consultarPermissaoGeolocalizacao();
+        if (estadoPermissao === "denied") {
+            definirEstadoLocalizacao(
+                "O Chrome ou Edge está com a localização bloqueada para este site. Clique no ícone ao lado do endereço, abra Configurações do site, mude Localização para Permitir e recarregue o EcoMap.",
+                "erro"
+            );
+            restaurarBotaoLocalizacao(botao, htmlOriginal);
+            return;
+        }
+
+        definirEstadoLocalizacao("Aguardando a localização do dispositivo...");
+
         navigator.geolocation.getCurrentPosition(
             (posicao) => {
                 const latitude = Number(posicao.coords.latitude);
@@ -494,7 +539,7 @@ elementosPainel.btnLocalizacao.addEventListener("click", function() {
                 if (marcadorUsuario) mapa.removeLayer(marcadorUsuario);
                 if (circuloPrecisaoUsuario) mapa.removeLayer(circuloPrecisaoUsuario);
 
-                if (Number.isFinite(precisao) && precisao > 0 && precisao <= 3000) {
+                if (Number.isFinite(precisao) && precisao > 0 && precisao <= 5000) {
                     circuloPrecisaoUsuario = L.circle(posicaoUsuario, {
                         radius: precisao,
                         color: "#3978bd",
@@ -515,21 +560,30 @@ elementosPainel.btnLocalizacao.addEventListener("click", function() {
                     fillOpacity: 1
                 }).addTo(mapa).bindPopup("<strong>Você está aqui</strong>");
 
-                centralizarRotaMaisProxima(posicaoUsuario);
+                try {
+                    centralizarRotaMaisProxima(posicaoUsuario);
+                } catch (erroMapa) {
+                    console.error("EcoMap: não foi possível enquadrar o ecoponto mais próximo.", erroMapa);
+                    mapa.setView(posicaoUsuario, 14);
+                    marcadorUsuario.openPopup();
+                }
 
                 const precisaoTexto = Number.isFinite(precisao) && precisao > 0
                     ? " (precisão aproximada de " + Math.round(precisao) + " m)"
                     : "";
-                const tipoEstado = Number.isFinite(precisao) && precisao > 1000
+                const tipoEstado = Number.isFinite(precisao) && precisao > 1500
                     ? "aviso"
                     : "sucesso";
+
                 definirEstadoLocalizacao(
                     "Localização encontrada" + precisaoTexto + ". O ecoponto mais próximo foi destacado.",
                     tipoEstado
                 );
 
                 restaurarBotaoLocalizacao(botao, htmlOriginal);
-                if (window.innerWidth <= 600) alternarGaveta();
+                if (window.innerWidth <= 600 && !elementosPainel.painel.classList.contains("painel-recolhido")) {
+                    alternarGaveta();
+                }
             },
             (erro) => {
                 console.warn("EcoMap: falha ao obter localização do dispositivo.", {
@@ -541,14 +595,14 @@ elementosPainel.btnLocalizacao.addEventListener("click", function() {
             },
             {
                 enableHighAccuracy: false,
-                timeout: 20000,
-                maximumAge: 60000
+                timeout: 30000,
+                maximumAge: 30000
             }
         );
     } catch (erro) {
-        console.error("EcoMap: erro ao iniciar geolocalização.", erro);
+        console.error("EcoMap: erro ao verificar ou iniciar geolocalização.", erro);
         definirEstadoLocalizacao(
-            "O navegador não conseguiu iniciar a localização. Recarregue a página e tente novamente.",
+            "O navegador não conseguiu iniciar a localização. Recarregue a página, confira as permissões e tente novamente.",
             "erro"
         );
         restaurarBotaoLocalizacao(botao, htmlOriginal);
