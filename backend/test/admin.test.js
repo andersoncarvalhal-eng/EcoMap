@@ -246,6 +246,57 @@ test("PATCH /admin/usuarios impede remover o último administrador ativo", async
   });
 });
 
+test("GET /admin/comentarios não lista registros inativos", async () => {
+  const token = await makeToken();
+  const db = {
+    async query(sql) {
+      if (isAuthQuery(sql)) return { rows: [authRow()], rowCount: 1 };
+      assert.match(sql, /WHERE c\.ativo = TRUE/);
+      return { rows: [], rowCount: 0 };
+    }
+  };
+
+  await withServer(adminApp(db), async (baseUrl) => {
+    const response = await fetch(baseUrl + "/api/v1/admin/comentarios?status=TODOS", {
+      headers: { Authorization: "Bearer " + token }
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(body.comentarios, []);
+  });
+});
+
+test("DELETE /admin/comentarios exclui todos os comentários ativos e preserva o histórico", async () => {
+  const token = await makeToken();
+  let deleteValues;
+  const db = {
+    async query(sql, values) {
+      if (isAuthQuery(sql)) return { rows: [authRow()], rowCount: 1 };
+      assert.match(sql, /UPDATE comentarios SET ativo = FALSE/);
+      assert.match(sql, /WHERE ativo = TRUE RETURNING id/);
+      deleteValues = values;
+      return {
+        rows: [{ id: COMMENT_ID }, { id: REVIEW_ID }],
+        rowCount: 2
+      };
+    }
+  };
+
+  await withServer(adminApp(db), async (baseUrl) => {
+    const response = await fetch(baseUrl + "/api/v1/admin/comentarios", {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + token }
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.total_excluidos, 2);
+    assert.match(body.message, /todos os comentários ativos/i);
+    assert.deepEqual(deleteValues, [ADMIN_ID]);
+  });
+});
+
 test("PATCH /admin/comentarios aprova e registra quem moderou", async () => {
   const token = await makeToken();
   let updateValues;
