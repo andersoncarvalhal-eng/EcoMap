@@ -277,6 +277,33 @@ test("PATCH /admin/comentarios aprova e registra quem moderou", async () => {
   });
 });
 
+test("DELETE /admin/comentarios exclui da exibição pública e preserva o histórico", async () => {
+  const token = await makeToken();
+  let deleteValues;
+  const db = {
+    async query(sql, values) {
+      if (isAuthQuery(sql)) return { rows: [authRow()], rowCount: 1 };
+      assert.match(sql, /UPDATE comentarios SET ativo = FALSE/);
+      assert.match(sql, /WHERE id = \$2 AND ativo = TRUE/);
+      deleteValues = values;
+      return { rows: [{ id: COMMENT_ID }], rowCount: 1 };
+    }
+  };
+
+  await withServer(adminApp(db), async (baseUrl) => {
+    const response = await fetch(baseUrl + "/api/v1/admin/comentarios/" + COMMENT_ID, {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + token }
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.id, COMMENT_ID);
+    assert.match(body.message, /excluído da exibição pública/i);
+    assert.deepEqual(deleteValues, [ADMIN_ID, COMMENT_ID]);
+  });
+});
+
 test("PATCH /admin/avaliacoes rejeita uma avaliação e registra a moderação", async () => {
   const token = await makeToken();
   let updateValues;
