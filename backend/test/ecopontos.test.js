@@ -306,17 +306,24 @@ test("POST /api/v1/ecopontos desfaz transação quando material não existe", as
 test("DELETE /api/v1/ecopontos/:id inativa sem excluir fisicamente", async () => {
   const token = await tokenFor("ADMIN");
   const statements = [];
-  const db = authenticatedDb("ADMIN", {
-    async query(sql, values) {
-      statements.push(sql);
-      if (/UPDATE ecopontos SET ativo = FALSE/.test(sql)) {
-        assert.deepEqual(values, [POINT_ID, "user-1"]);
-        return { rows: [{ id: POINT_ID }], rowCount: 1 };
-      }
-      return { rows: [], rowCount: 0 };
-    },
-    release() {}
-  });
+  const db = authenticatedDb("ADMIN");
+  const authenticateQuery = db.query.bind(db);
+
+  // O middleware consulta o usuário primeiro; a rota DELETE executa o UPDATE
+  // diretamente no pool. O mock precisa responder aos dois comandos distintos.
+  db.query = async (sql, values) => {
+    if (/FROM usuarios WHERE id = \\$1/.test(sql)) {
+      return authenticateQuery(sql, values);
+    }
+
+    statements.push(sql);
+    if (/UPDATE ecopontos SET ativo = FALSE/.test(sql)) {
+      assert.deepEqual(values, [POINT_ID, "user-1"]);
+      return { rows: [{ id: POINT_ID }], rowCount: 1 };
+    }
+
+    throw new Error("Consulta inesperada no teste de inativação: " + sql);
+  };
 
   await withServer(ecopontosApp(db), async (baseUrl) => {
     const response = await fetch(baseUrl + "/api/v1/ecopontos/" + POINT_ID, {
