@@ -304,6 +304,27 @@ test("DELETE /admin/comentarios exclui da exibição pública e preserva o hist�
   });
 });
 
+test("DELETE /admin/comentarios bloqueia usuário comum", async () => {
+  const token = await makeToken("COMUM");
+  const db = {
+    async query(sql) {
+      if (isAuthQuery(sql)) return { rows: [authRow("COMUM")], rowCount: 1 };
+      throw new Error("Usuário comum não pode excluir comentários.");
+    }
+  };
+
+  await withServer(adminApp(db), async (baseUrl) => {
+    const response = await fetch(baseUrl + "/api/v1/admin/comentarios/" + COMMENT_ID, {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + token }
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 403);
+    assert.equal(body.error, "ADMIN_REQUIRED");
+  });
+});
+
 test("PATCH /admin/avaliacoes rejeita uma avaliação e registra a moderação", async () => {
   const token = await makeToken();
   let updateValues;
