@@ -43,8 +43,8 @@
                 <button class="aba-btn" onclick="mudarAba('info')">
                     <span class="material-symbols-rounded">info</span> Sobre
                 </button>
-                <button class="aba-btn" onclick="mudarAba('login')">
-                    <span class="material-symbols-rounded">person</span> Entrar
+                <button id="aba-login-btn" class="aba-btn" onclick="mudarAba('login')">
+                    <span class="material-symbols-rounded">person</span> <span id="aba-login-label">Entrar</span>
                 </button>
             </nav>
 
@@ -113,12 +113,14 @@
                     <h2>Acesse sua conta</h2>
                     <p>Faça login para salvar seus ecopontos favoritos.</p>
                     
-                    <label class="campo-label" for="login-email">E-mail</label>
-                    <input id="login-email" type="email" autocomplete="email" placeholder="Seu e-mail" class="input-form">
-                    <label class="campo-label" for="login-senha">Senha</label>
-                    <input id="login-senha" type="password" autocomplete="current-password" placeholder="Sua senha" class="input-form">
-                    
-                    <button class="btn-primario" onclick="alert('Sistema de login em construção!')">Entrar</button>
+                    <form id="form-login">
+                        <label class="campo-label" for="login-email">E-mail</label>
+                        <input id="login-email" name="email" type="email" autocomplete="email" placeholder="Seu e-mail" class="input-form" maxlength="254" required>
+                        <label class="campo-label" for="login-senha">Senha</label>
+                        <input id="login-senha" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" class="input-form" maxlength="128" required>
+                        <p id="mensagem-login" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                        <button type="submit" class="btn-primario">Entrar</button>
+                    </form>
                     
                     <div class="links-form">
                         <span class="link-indisponivel" aria-disabled="true">Recuperação de senha indisponível nesta versão.</span>
@@ -131,20 +133,33 @@
                     <h2>Criar nova conta</h2>
                     <p>Junte-se à comunidade de descarte consciente.</p>
                     
-                    <label class="campo-label" for="cadastro-nome">Nome completo</label>
-                    <input id="cadastro-nome" type="text" autocomplete="name" placeholder="Seu nome completo" class="input-form">
-                    <label class="campo-label" for="cadastro-email">E-mail</label>
-                    <input id="cadastro-email" type="email" autocomplete="email" placeholder="Seu e-mail" class="input-form">
-                    <label class="campo-label" for="cadastro-senha">Senha</label>
-                    <input id="cadastro-senha" type="password" autocomplete="new-password" placeholder="Crie uma senha" class="input-form">
-                    
-                    <button class="btn-primario" onclick="alert('Sistema de cadastro em construção!')">Criar Conta</button>
+                    <form id="form-cadastro">
+                        <label class="campo-label" for="cadastro-nome">Nome completo</label>
+                        <input id="cadastro-nome" name="nome" type="text" autocomplete="name" placeholder="Seu nome completo" class="input-form" minlength="2" maxlength="150" required>
+                        <label class="campo-label" for="cadastro-email">E-mail</label>
+                        <input id="cadastro-email" name="email" type="email" autocomplete="email" placeholder="Seu e-mail" class="input-form" maxlength="254" required>
+                        <label class="campo-label" for="cadastro-senha">Senha</label>
+                        <input id="cadastro-senha" name="senha" type="password" autocomplete="new-password" placeholder="Crie uma senha (mínimo 8 caracteres)" class="input-form" minlength="8" maxlength="128" required>
+                        <p id="mensagem-cadastro" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                        <button type="submit" class="btn-primario">Criar Conta</button>
+                    </form>
                     
                     <div class="links-form">
                         <p class="texto-alternativo">Já possui uma conta? <button type="button" class="link-destaque" onclick="alternarFormulario('login')">Faça login</button></p>
                     </div>
                 </div>
 
+                <div class="form-login" id="tela-conta" style="display: none;">
+                    <h2>Minha conta</h2>
+                    <p>Você está conectado ao EcoMap.</p>
+                    <div class="conta-cartao">
+                        <p class="conta-nome" id="conta-nome"></p>
+                        <p class="conta-detalhe" id="conta-email"></p>
+                        <p class="conta-detalhe">Perfil: <strong id="conta-tipo"></strong></p>
+                    </div>
+                    <p id="mensagem-conta" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                    <button type="button" id="btn-sair" class="btn-secundario">Sair da conta</button>
+                </div>
             </section>
         <!-- CONTEÚDO 4: Avaliações (Abre apenas ao clicar em um Ecoponto) -->
             <section id="aba-avaliacoes" class="conteudo-aba">
@@ -181,6 +196,8 @@
     </main>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="config.js"></script>
     <script src="script.js"></script>
+    <script src="auth.js"></script>
 </body>
 </html>
