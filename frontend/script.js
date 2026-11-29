@@ -97,6 +97,7 @@ function definirEstadoEcopontos(mensagem, tipo = "") {
     if (!elemento) return;
     elemento.textContent = mensagem;
     elemento.className = "mensagem-feedback" + (tipo ? " " + tipo : "");
+    elemento.hidden = !mensagem;
 }
 
 /* ==========================================================================
@@ -199,7 +200,7 @@ async function carregarEcopontos(filtro = "todos") {
                     : "Nenhum ecoponto encontrado para este material."
             );
         } else {
-            definirEstadoEcopontos("Lista de ecopontos carregada.", "sucesso");
+            definirEstadoEcopontos("");
         }
     } catch (erro) {
         if (numeroRequisicao !== requisicaoEcopontosAtual) return;
