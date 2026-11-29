@@ -20,7 +20,7 @@ Crie o arquivo `.env` na pasta `backend` e configure a conexão:
 PORT=10000
 DATABASE_URL=postgresql://USUARIO:SENHA@HOST:5432/NOME_DO_BANCO?sslmode=require
 JWT_SECRET=CHAVE_ALEATORIA_FORTE_COM_PELO_MENOS_32_BYTES
-FRONTEND_ORIGINS=http://localhost:5500,http://127.0.0.1:5500
+FRONTEND_ORIGINS=https://ecomap.pimencon.com.br,http://localhost:5500,http://127.0.0.1:5500
 ```
 
 Gere uma chave JWT forte com:
