@@ -325,7 +325,6 @@
             window.EcoMapAuth.setUser(result.user);
             showMessage("mensagem-perfil", result.message || "Perfil atualizado.", "sucesso");
             showMessage("mensagem-conta", "Seus dados foram atualizados.", "sucesso");
-            await refreshDashboard();
         } catch (error) {
             showMessage("mensagem-perfil", error.message, "erro");
         } finally {
