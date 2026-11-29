@@ -83,6 +83,25 @@ npm run db:promote-admin -- admin@exemplo.com
 - `PUT /api/v1/ecopontos/:id`: atualiza para ADMIN.
 - `DELETE /api/v1/ecopontos/:id`: inativa para ADMIN, preservando histórico.
 
+## Área do usuário
+
+Todas as rotas abaixo exigem `Authorization: Bearer <token>`:
+
+- `GET /api/v1/me/resumo`: totais de favoritos, avaliações e comentários.
+- `GET /api/v1/me/perfil`: dados do perfil autenticado.
+- `PATCH /api/v1/me/perfil`: atualiza nome e telefone; o e-mail permanece protegido.
+- `PATCH /api/v1/me/senha`: altera a senha após validar a senha atual.
+- `GET /api/v1/me/favoritos`: lista ecopontos salvos.
+- `POST /api/v1/me/favoritos/:ecopontoId`: adiciona um ecoponto ativo aos favoritos.
+- `DELETE /api/v1/me/favoritos/:ecopontoId`: remove um favorito.
+- `GET /api/v1/me/avaliacoes`: lista as avaliações feitas pela conta.
+
+## Avaliações de ecopontos
+
+- `GET /api/v1/ecopontos/:id/avaliacoes`: lista notas e comentários aprovados.
+- `POST /api/v1/ecopontos/:id/avaliacoes`: exige autenticação; grava uma nota por usuário/ecoponto e envia comentário opcional para moderação.
+- Comentários novos permanecem com status `PENDENTE` até aprovação administrativa.
+
 Consulte `docs/ECOPONTOS-API.md` para payloads e detalhes.
 
 ## Testes
