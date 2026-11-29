@@ -277,7 +277,7 @@ export function createAccountRouter({ db = pool, secret } = {}) {
   router.get("/me/avaliacoes", requireAuth, async (req, res) => {
     try {
       const result = await db.query(
-        "SELECT a.id, a.ecoponto_id, e.nome AS ecoponto_nome, a.nota, " +
+        "SELECT a.id, a.ecoponto_id, e.nome AS ecoponto_nome, a.nota, a.status AS status_avaliacao, " +
           "a.data_cadastro, a.data_atualizacao, c.conteudo AS comentario, " +
           "c.status AS status_comentario, c.data_cadastro AS data_comentario " +
           "FROM avaliacoes_ecoponto a " +
