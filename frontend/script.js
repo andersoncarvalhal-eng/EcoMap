@@ -669,6 +669,9 @@ function atualizarPopupsEcopontos() {
 
 window.EcoMapMap = {
     refreshFavoritePopups: atualizarPopupsEcopontos,
+    async refreshEcopontos() {
+        return carregarEcopontos(elementosPainel.selectFiltro.value || "todos");
+    },
     async focusEcoponto(ecopontoId) {
         elementosPainel.selectFiltro.value = 'todos';
         await carregarEcopontos('todos');
