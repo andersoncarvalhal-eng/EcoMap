@@ -28,7 +28,7 @@ html {
 }
 
 body {
-    font-family: "DM Sans", sans-serif;
+    font-family: "Inter", sans-serif;
     background: var(--cor-fundo);
     color: var(--em-texto);
     -webkit-font-smoothing: antialiased;
@@ -96,7 +96,7 @@ textarea {
 
 header h1 {
     color: var(--em-verde);
-    font-family: "Lora", Georgia, serif;
+    font-family: "Inter", sans-serif;
     font-size: 21px;
     font-weight: 600;
     letter-spacing: -0.035em;
@@ -216,7 +216,7 @@ select,
 .form-login h2,
 .header-avaliacoes h2,
 .account-section-heading h3 {
-    font-family: "Lora", Georgia, serif;
+    font-family: "Inter", sans-serif;
     font-weight: 600;
     letter-spacing: -0.025em;
 }
@@ -312,7 +312,7 @@ select,
     border-radius: var(--em-raio);
     background: #ffffff;
     color: var(--em-texto);
-    font-family: "DM Sans", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: 13px;
     transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -447,7 +447,7 @@ select,
 .account-identity h2 {
     margin-bottom: 4px;
     color: #2b3a30;
-    font-family: "Lora", Georgia, serif;
+    font-family: "Inter", sans-serif;
     font-size: 17px;
     font-weight: 600;
 }
@@ -801,7 +801,7 @@ select,
 
 .popup-moderno h3 {
     color: #2c3b31;
-    font-family: "Lora", Georgia, serif;
+    font-family: "Inter", sans-serif;
     font-size: 17px;
     font-weight: 600;
 }
