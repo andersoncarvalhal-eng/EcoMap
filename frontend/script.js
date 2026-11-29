@@ -72,6 +72,26 @@ function atualizarFiltroMateriais(materiais) {
     select.value = valorExiste ? valorAnterior : "todos";
 }
 
+const ECOPONTOS_CACHE_KEY = "ecomap-ecopontos-cache-v1";
+const MATERIAIS_CACHE_KEY = "ecomap-materiais-cache-v1";
+
+function lerCacheJSON(chave) {
+    try {
+        const conteudo = window.localStorage.getItem(chave);
+        return conteudo ? JSON.parse(conteudo) : null;
+    } catch (_erro) {
+        return null;
+    }
+}
+
+function salvarCacheJSON(chave, dados) {
+    try {
+        window.localStorage.setItem(chave, JSON.stringify(dados));
+    } catch (erro) {
+        console.warn("Não foi possível atualizar o cache local do EcoMap:", erro);
+    }
+}
+
 function definirEstadoEcopontos(mensagem, tipo = "") {
     const elemento = document.getElementById("estado-ecopontos");
     if (!elemento) return;
@@ -123,21 +143,32 @@ async function carregarEcopontos(filtro = "todos") {
     const numeroRequisicao = ++requisicaoEcopontosAtual;
     definirEstadoEcopontos("Carregando ecopontos...");
 
-    const query = filtro && filtro !== "todos"
-        ? "?material=" + encodeURIComponent(filtro)
-        : "";
-
     try {
-        const payload = await requisicaoPublica("/ecopontos" + query);
-        if (numeroRequisicao !== requisicaoEcopontosAtual) return;
+        let dadosRecebidos;
+        let usandoCache = false;
 
-        if (!Array.isArray(payload.ecopontos)) {
-            throw new Error("A API retornou uma lista de ecopontos inválida.");
+        try {
+            const payload = await requisicaoPublica("/ecopontos");
+            if (!Array.isArray(payload.ecopontos)) {
+                throw new Error("A API retornou uma lista de ecopontos inválida.");
+            }
+            dadosRecebidos = payload.ecopontos;
+            salvarCacheJSON(ECOPONTOS_CACHE_KEY, dadosRecebidos);
+        } catch (erroApi) {
+            const cache = lerCacheJSON(ECOPONTOS_CACHE_KEY);
+            if (!Array.isArray(cache)) throw erroApi;
+            dadosRecebidos = cache;
+            usandoCache = true;
         }
 
-        const novosEcopontos = payload.ecopontos
+        if (numeroRequisicao !== requisicaoEcopontosAtual) return;
+
+        const todosEcopontos = dadosRecebidos
             .map(normalizarEcoponto)
             .filter(Boolean);
+        const novosEcopontos = filtro === "todos"
+            ? todosEcopontos
+            : todosEcopontos.filter((ponto) => ponto.materiais.includes(filtro));
 
         marcadores.forEach((marcador) => mapa.removeLayer(marcador));
         marcadores = [];
@@ -150,7 +181,13 @@ async function carregarEcopontos(filtro = "todos") {
             marcadores.push(marcador);
         });
 
-        if (ecopontos.length === 0) {
+        if (usandoCache) {
+            definirEstadoEcopontos(
+                "API indisponível. Exibindo a última lista salva: " + ecopontos.length
+                    + (ecopontos.length === 1 ? " ecoponto." : " ecopontos."),
+                "erro"
+            );
+        } else if (ecopontos.length === 0) {
             definirEstadoEcopontos(
                 filtro === "todos"
                     ? "Nenhum ecoponto ativo foi encontrado."
@@ -332,9 +369,16 @@ async function inicializarMapa() {
 
         materiaisDisponiveis = payload.materiais;
         atualizarFiltroMateriais(materiaisDisponiveis);
+        salvarCacheJSON(MATERIAIS_CACHE_KEY, materiaisDisponiveis);
         materiaisCarregados = true;
     } catch (erro) {
         console.error("Erro ao carregar materiais da API:", erro);
+        const cacheMateriais = lerCacheJSON(MATERIAIS_CACHE_KEY);
+        if (Array.isArray(cacheMateriais)) {
+            materiaisDisponiveis = cacheMateriais;
+            atualizarFiltroMateriais(materiaisDisponiveis);
+            materiaisCarregados = true;
+        }
     }
 
     await carregarEcopontos(elementosPainel.selectFiltro.value || "todos");
