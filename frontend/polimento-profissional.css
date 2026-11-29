@@ -1529,3 +1529,34 @@ select {
         padding-left: 36px;
     }
 }
+
+
+/* Alinhamento consistente dos filtros e dos detalhes dos ecopontos. */
+.filtros > label {
+    text-align: center;
+}
+
+.select-wrapper select {
+    text-align: center;
+    text-align-last: center;
+}
+
+.popup-moderno {
+    text-align: center;
+}
+
+.popup-moderno h3 {
+    margin-right: 0;
+    text-align: center;
+}
+
+.popup-moderno .info-linha {
+    justify-content: center;
+    text-align: center;
+}
+
+.info-texto h2,
+.info-texto h3 {
+    text-align: center;
+}
+
