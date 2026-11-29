@@ -106,11 +106,113 @@ function definirEstadoEcopontos(mensagem, tipo = "") {
 let marcadores = [];
 let marcadorUsuario = null;
 
-const mapa = L.map('mapa', { zoomControl: false }).setView([-2.53073, -44.30261], 11);
-L.control.zoom({ position: 'topright' }).addTo(mapa);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { 
-    attribution: '© OpenStreetMap' 
+const mapa = L.map("mapa", {
+    zoomControl: false,
+    preferCanvas: true,
+    zoomSnap: 0.5,
+    zoomDelta: 0.5,
+    wheelPxPerZoomLevel: 80
+}).setView([-2.53073, -44.30261], 11);
+
+L.control.zoom({ position: "topright" }).addTo(mapa);
+L.control.scale({
+    position: "bottomright",
+    metric: true,
+    imperial: false,
+    maxWidth: 100
 }).addTo(mapa);
+
+// Base cartográfica clara do CARTO (Positron), com créditos mantidos no mapa.
+const camadaCartografica = L.tileLayer(
+    "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attribution/">CARTO</a>',
+        subdomains: "abcd",
+        minZoom: 4,
+        maxZoom: 20,
+        detectRetina: true,
+        updateWhenIdle: true,
+        keepBuffer: 3
+    }
+);
+
+const camadaAlternativa = L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        subdomains: "abc",
+        maxZoom: 19,
+        updateWhenIdle: true,
+        keepBuffer: 3
+    }
+);
+
+let errosCamadaCartografica = 0;
+let camadaAlternativaAtivada = false;
+
+camadaCartografica.on("tileload", () => {
+    errosCamadaCartografica = 0;
+});
+
+camadaCartografica.on("tileerror", () => {
+    errosCamadaCartografica += 1;
+
+    if (errosCamadaCartografica >= 4 && !camadaAlternativaAtivada) {
+        camadaAlternativaAtivada = true;
+        if (mapa.hasLayer(camadaCartografica)) {
+            mapa.removeLayer(camadaCartografica);
+        }
+        camadaAlternativa.addTo(mapa);
+        console.warn("EcoMap: usando o mapa alternativo do OpenStreetMap.");
+    }
+});
+
+camadaCartografica.addTo(mapa);
+
+// Pino vetorial próprio: permanece nítido em telas comuns e de alta densidade.
+const iconeEcoponto = L.divIcon({
+    className: "ecomap-marker-icon",
+    html: '<span class="ecomap-marker"><svg viewBox="0 0 44 52" aria-hidden="true" focusable="false"><path d="M22 2C12.1 2 4 10.1 4 20c0 12.1 18 30 18 30s18-17.9 18-30C40 10.1 31.9 2 22 2Z"/></svg><span class="material-symbols-rounded" aria-hidden="true">recycling</span></span>',
+    iconSize: [44, 52],
+    iconAnchor: [22, 50],
+    popupAnchor: [0, -46]
+});
+
+function obterEspacamentoEnquadramentoMapa() {
+    const painel = document.getElementById("painel");
+
+    if (window.innerWidth <= 600) {
+        return {
+            paddingTopLeft: [18, 22],
+            paddingBottomRight: [18, 112]
+        };
+    }
+
+    const larguraPainel = Math.ceil(painel?.getBoundingClientRect().width || 420);
+    return {
+        paddingTopLeft: [larguraPainel + 42, 36],
+        paddingBottomRight: [36, 36]
+    };
+}
+
+function enquadrarEcopontosNoMapa() {
+    if (marcadores.length === 0) return;
+
+    if (marcadores.length === 1) {
+        mapa.setView(marcadores[0].getLatLng(), 14, { animate: false });
+        return;
+    }
+
+    const limites = L.featureGroup(marcadores).getBounds();
+    if (!limites.isValid()) return;
+
+    const zoomMaximo = marcadores.length <= 4 ? 13.5 : 12.5;
+    mapa.fitBounds(limites, {
+        ...obterEspacamentoEnquadramentoMapa(),
+        maxZoom: zoomMaximo,
+        animate: false
+    });
+}
 
 
 /* ==========================================================================
@@ -182,11 +284,32 @@ async function carregarEcopontos(filtro = "todos") {
         ecopontos = novosEcopontos;
 
         ecopontos.forEach((ponto, index) => {
-            const marcador = L.marker([ponto.lat, ponto.lng]).addTo(mapa);
+            const marcador = L.marker([ponto.lat, ponto.lng], {
+                icon: iconeEcoponto,
+                title: ponto.nome,
+                alt: ponto.nome,
+                riseOnHover: true,
+                keyboard: true,
+                autoPanOnFocus: false
+            }).addTo(mapa);
+
             ponto.marcador = marcador;
-            marcador.bindPopup(criarConteudoPopup(ponto, index));
+            marcador.bindPopup(criarConteudoPopup(ponto, index), {
+                maxWidth: 290,
+                minWidth: 220,
+                autoPan: true,
+                keepInView: true
+            });
+            marcador.on("popupopen", () => {
+                marcador.getElement()?.classList.add("ecomap-marker-aberto");
+            });
+            marcador.on("popupclose", () => {
+                marcador.getElement()?.classList.remove("ecomap-marker-aberto");
+            });
             marcadores.push(marcador);
         });
+
+        enquadrarEcopontosNoMapa();
 
         if (usandoCache) {
             definirEstadoEcopontos(
@@ -281,9 +404,18 @@ function centralizarRotaMaisProxima(posicaoUsuario) {
     if (ecopontoMaisProximo) {
         const areaVisivel = L.latLngBounds([posicaoUsuario, [ecopontoMaisProximo.lat, ecopontoMaisProximo.lng]]);
         
-        const compensacaoTela = window.innerWidth > 600 
-            ? { paddingTopLeft: [420, 250], paddingBottomRight: [50, 50] }
-            : { paddingTopLeft: [50, 250], paddingBottomRight: [50, 350] };
+        const painel = document.getElementById("painel");
+        const compensacaoTela = window.innerWidth > 600
+            ? {
+                paddingTopLeft: [Math.ceil((painel?.getBoundingClientRect().width || 420) + 42), 48],
+                paddingBottomRight: [36, 36],
+                maxZoom: 14
+            }
+            : {
+                paddingTopLeft: [20, 24],
+                paddingBottomRight: [20, 112],
+                maxZoom: 14
+            };
 
         mapa.fitBounds(areaVisivel, compensacaoTela);
 
@@ -307,8 +439,13 @@ elementosPainel.btnLocalizacao.addEventListener('click', function() {
                 // Gerenciamento do Marcador do Usuário
                 if (marcadorUsuario) mapa.removeLayer(marcadorUsuario);
                 marcadorUsuario = L.circleMarker(posicaoUsuario, {
-                    radius: 8, fillColor: "#2563eb", color: "#ffffff", weight: 2, opacity: 1, fillOpacity: 1
-                }).addTo(mapa).bindPopup("<b>Você está aqui!</b>");
+                    radius: 9,
+                    fillColor: "#245d48",
+                    color: "#ffffff",
+                    weight: 3,
+                    opacity: 1,
+                    fillOpacity: 1
+                }).addTo(mapa).bindPopup("<strong>Você está aqui</strong>");
 
                 centralizarRotaMaisProxima(posicaoUsuario);
 
@@ -353,6 +490,10 @@ function checarTamanhoTela() {
     elementosPainel.painel.classList.toggle('painel-recolhido', mobile);
     document.body.classList.toggle('is-recolhido', mobile);
     atualizarAcessibilidadeGaveta();
+
+    window.requestAnimationFrame(() => {
+        mapa.invalidateSize({ pan: false });
+    });
 }
 
 elementosPainel.btnTogglePainel.addEventListener('click', alternarGaveta);
