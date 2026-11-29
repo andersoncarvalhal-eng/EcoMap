@@ -105,8 +105,11 @@
         }
     }
 
+    let currentUser = null;
+
     function renderAccount(user) {
         const authenticated = Boolean(user);
+        currentUser = authenticated ? user : null;
 
         loginScreen.style.display = authenticated ? "none" : "block";
         registerScreen.style.display = "none";
@@ -114,10 +117,17 @@
         loginTabLabel.textContent = authenticated ? "Minha conta" : "Entrar";
 
         if (authenticated) {
-            document.getElementById("conta-nome").textContent = user.nome || "";
+            const name = user.nome || "";
+            document.getElementById("conta-nome").textContent = name;
             document.getElementById("conta-email").textContent = user.email || "";
             document.getElementById("conta-tipo").textContent = user.tipo || "COMUM";
+            const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
+            document.getElementById("conta-avatar").textContent = initials || "EC";
         }
+
+        window.dispatchEvent(new CustomEvent("ecomap:account-updated", {
+            detail: { user: currentUser }
+        }));
     }
 
     loginForm.addEventListener("submit", async (event) => {
@@ -218,4 +228,19 @@
 
     renderAccount(null);
     restoreSession();
+
+    async function authenticatedRequest(path, options = {}) {
+        const session = readSession();
+        if (!session) {
+            throw new Error("Entre na sua conta para acessar este recurso.");
+        }
+        return apiRequest(path, { ...options, token: session.token });
+    }
+
+    window.EcoMapAuth = {
+        isAuthenticated: () => Boolean(readSession()),
+        request: authenticatedRequest,
+        getUser: () => currentUser,
+        setUser: (user) => renderAccount(user)
+    };
 })();
