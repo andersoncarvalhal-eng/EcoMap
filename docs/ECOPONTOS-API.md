@@ -23,6 +23,22 @@ consultado no banco de dados a cada requisição.
 - `POST /api/v1/ecopontos`: cadastra um ecoponto.
 - `PUT /api/v1/ecopontos/:id`: atualiza dados e materiais aceitos.
 - `DELETE /api/v1/ecopontos/:id`: inativa o registro sem apagá-lo fisicamente.
+- `PATCH /api/v1/admin/ecopontos/:id/reativar`: reativa um registro inativo.
+
+## Gestão de usuários e moderação
+
+- `GET /api/v1/admin/dashboard`: indicadores e atividades recentes.
+- `GET /api/v1/admin/usuarios?busca=ana&tipo=COMUM&situacao=ATIVOS&pagina=1&limite=20`: consulta usuários com filtros e paginação.
+- `PATCH /api/v1/admin/usuarios/:id`: recebe `{"tipo":"ADMIN"}`, `{"tipo":"COMUM"}`, `{"ativo":true}` ou `{"ativo":false}`. É possível enviar tipo e situação no mesmo corpo.
+- `GET /api/v1/admin/comentarios?status=PENDENTE`: lista comentários aguardando moderação.
+- `PATCH /api/v1/admin/comentarios/:id`: recebe `{"status":"APROVADO"}` ou `{"status":"REJEITADO"}`.
+- `DELETE /api/v1/admin/comentarios/:id`: oculta o comentário, mantendo o registro.
+- `GET /api/v1/admin/avaliacoes?status=PENDENTE`: lista avaliações aguardando moderação.
+- `PATCH /api/v1/admin/avaliacoes/:id`: recebe `{"status":"APROVADO"}` ou `{"status":"REJEITADO"}`.
+
+Os filtros de situação da moderação aceitam `PENDENTE`, `APROVADO`,
+`REJEITADO` ou `TODOS`. A API não permite alterar a própria conta
+administrativa nem remover o último administrador ativo.
 
 Campos obrigatórios para cadastro/edição:
 
@@ -60,6 +76,13 @@ A migração `002_seed_ecopontos.sql` importa os 23 registros e os materiais
 associados que já estavam no array do mapa em `frontend/script.js`. Endereços
 e horários são preservados como estavam no frontend; a migração não certifica
 que esses dados continuam atualizados junto ao órgão responsável.
+
+## Moderação das avaliações
+
+A migração `003_moderacao_avaliacoes.sql` cria os campos de situação e
+responsável pela moderação. Os registros já existentes recebem situação
+`APROVADO` para manter a publicação atual. As novas avaliações são criadas
+como `PENDENTE` e somente são exibidas no mapa após aprovação.
 
 ## Aplicar
 
