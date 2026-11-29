@@ -416,6 +416,39 @@ export function createEcopontosRouter({ db = pool, secret } = {}) {
     }
   });
 
+  // Reativa um ecoponto inativado, preservando todo o histórico.
+  router.patch("/admin/ecopontos/:id/reativar", ...requireAdministrator, async (req, res) => {
+    if (!UUID_PATTERN.test(req.params.id)) {
+      return res.status(400).json({
+        error: "INVALID_ECOPONTO_ID",
+        message: "O identificador do ecoponto é inválido."
+      });
+    }
+
+    try {
+      const result = await db.query(
+        "UPDATE ecopontos SET ativo = TRUE, atualizado_por = $2 " +
+          "WHERE id = $1 AND ativo = FALSE RETURNING id",
+        [req.params.id, req.auth.userId]
+      );
+
+      if (result.rowCount === 0) {
+        return res.status(404).json({
+          error: "ECOPONTO_NOT_FOUND",
+          message: "O ecoponto não foi encontrado ou já está ativo."
+        });
+      }
+
+      return res.status(200).json({
+        message: "Ecoponto reativado e publicado no mapa.",
+        id: result.rows[0].id,
+        ativo: true
+      });
+    } catch (error) {
+      return handleDatabaseError(res, error, "reativar");
+    }
+  });
+
   // A exclusão é lógica (ativo = FALSE) para preservar avaliações e histórico.
   router.delete("/ecopontos/:id", ...requireAdministrator, async (req, res) => {
     if (!UUID_PATTERN.test(req.params.id)) {
