@@ -123,56 +123,25 @@ L.control.scale({
 }).addTo(mapa);
 
 // Base cartográfica clara do CARTO (Positron), com créditos mantidos no mapa.
+// Camada cartográfica pública do OpenStreetMap.
+// A URL oficial evita o endpoint CARTO que passou a devolver tiles "API KEY REQUIRED".
 const camadaCartografica = L.tileLayer(
-    "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attribution/">CARTO</a>',
-        subdomains: "abcd",
-        minZoom: 4,
-        maxZoom: 20,
-        detectRetina: true,
-        updateWhenIdle: true,
-        keepBuffer: 3
-    }
-);
-
-const camadaAlternativa = L.tileLayer(
-    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        subdomains: "abc",
+        minZoom: 4,
         maxZoom: 19,
         updateWhenIdle: true,
-        keepBuffer: 3
+        keepBuffer: 2
     }
 );
-
-let errosCamadaCartografica = 0;
-let camadaAlternativaAtivada = false;
-
-camadaCartografica.on("tileload", () => {
-    errosCamadaCartografica = 0;
-});
-
-camadaCartografica.on("tileerror", () => {
-    errosCamadaCartografica += 1;
-
-    if (errosCamadaCartografica >= 4 && !camadaAlternativaAtivada) {
-        camadaAlternativaAtivada = true;
-        if (mapa.hasLayer(camadaCartografica)) {
-            mapa.removeLayer(camadaCartografica);
-        }
-        camadaAlternativa.addTo(mapa);
-        console.warn("EcoMap: usando o mapa alternativo do OpenStreetMap.");
-    }
-});
 
 camadaCartografica.addTo(mapa);
 
-// Pino vetorial próprio: permanece nítido em telas comuns e de alta densidade.
+// Pino vetorial EcoMap com símbolo Unicode: não depende da fonte de ícones.
 const iconeEcoponto = L.divIcon({
     className: "ecomap-marker-icon",
-    html: '<span class="ecomap-marker"><svg viewBox="0 0 44 52" aria-hidden="true" focusable="false"><path d="M22 2C12.1 2 4 10.1 4 20c0 12.1 18 30 18 30s18-17.9 18-30C40 10.1 31.9 2 22 2Z"/></svg><span class="material-symbols-rounded" aria-hidden="true">recycling</span></span>',
+    html: '<span class="ecomap-marker"><svg viewBox="0 0 44 52" aria-hidden="true" focusable="false"><path d="M22 2C12.1 2 4 10.1 4 20c0 12.1 18 30 18 30s18-17.9 18-30C40 10.1 31.9 2 22 2Z"/></svg><span class="ecomap-marker-symbol" aria-hidden="true">♻</span></span>',
     iconSize: [44, 52],
     iconAnchor: [22, 50],
     popupAnchor: [0, -46]
