@@ -379,6 +379,8 @@
             document.getElementById("resumo-avaliacoes").textContent = "0";
             document.getElementById("lista-favoritos").replaceChildren();
             document.getElementById("lista-minhas-avaliacoes").replaceChildren();
+            showView("overview");
+            window.EcoMapMap?.refreshFavoritePopups?.();
         }
     });
 
