@@ -400,7 +400,7 @@ export function createAdminRouter({ db = pool, secret } = {}) {
         });
       }
       return res.status(200).json({
-        message: "Comentário ocultado sem apagar o histórico.",
+        message: "Comentário excluído da exibição pública. O histórico administrativo foi preservado.",
         id: result.rows[0].id
       });
     } catch (error) {
