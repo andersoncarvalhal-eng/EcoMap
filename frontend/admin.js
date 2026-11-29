@@ -136,10 +136,10 @@
             addText(heading, "strong", "", item.titulo || "Atividade");
             addText(heading, "span", "admin-activity-type", activityLabels[item.tipo] || item.tipo || "Atividade");
 
+            card.appendChild(heading);
             addText(card, "p", "admin-activity-description", item.descricao || "");
             addText(card, "small", "admin-activity-meta",
                 (item.responsavel ? item.responsavel + " · " : "") + formatDate(item.data_evento));
-            card.appendChild(heading);
             container.appendChild(card);
         });
     }
