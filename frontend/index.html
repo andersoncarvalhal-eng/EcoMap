@@ -146,16 +146,130 @@
                     </div>
                 </div>
 
-                <div class="form-login" id="tela-conta" style="display: none;">
-                    <h2>Minha conta</h2>
-                    <p>Você está conectado ao EcoMap.</p>
-                    <div class="conta-cartao">
-                        <p class="conta-nome" id="conta-nome"></p>
-                        <p class="conta-detalhe" id="conta-email"></p>
-                        <p class="conta-detalhe">Perfil: <strong id="conta-tipo"></strong></p>
+                <div class="account-shell" id="tela-conta" style="display: none;">
+                    <section class="account-hero">
+                        <div class="account-avatar" id="conta-avatar" aria-hidden="true">EC</div>
+                        <div class="account-identity">
+                            <p>Bem-vindo de volta</p>
+                            <h2 id="conta-nome">Sua conta</h2>
+                            <span id="conta-email"></span>
+                        </div>
+                        <span class="account-role" id="conta-tipo">COMUM</span>
+                    </section>
+
+                    <div class="account-stats" aria-label="Resumo da sua atividade">
+                        <button type="button" class="account-stat" data-account-view="favorites">
+                            <span class="material-symbols-rounded">favorite</span>
+                            <strong id="resumo-favoritos">0</strong>
+                            <span>Favoritos</span>
+                        </button>
+                        <button type="button" class="account-stat" data-account-view="reviews">
+                            <span class="material-symbols-rounded">star</span>
+                            <strong id="resumo-avaliacoes">0</strong>
+                            <span>Avaliações</span>
+                        </button>
                     </div>
-                    <p id="mensagem-conta" class="mensagem-feedback" role="status" aria-live="polite"></p>
-                    <button type="button" id="btn-sair" class="btn-secundario">Sair da conta</button>
+
+                    <nav class="account-nav" aria-label="Navegação da conta">
+                        <button type="button" class="account-nav-btn ativo" data-account-view="overview" aria-pressed="true">
+                            <span class="material-symbols-rounded">dashboard</span> Resumo
+                        </button>
+                        <button type="button" class="account-nav-btn" data-account-view="profile" aria-pressed="false">
+                            <span class="material-symbols-rounded">person</span> Perfil
+                        </button>
+                        <button type="button" class="account-nav-btn" data-account-view="favorites" aria-pressed="false">
+                            <span class="material-symbols-rounded">favorite</span> Favoritos
+                        </button>
+                        <button type="button" class="account-nav-btn" data-account-view="reviews" aria-pressed="false">
+                            <span class="material-symbols-rounded">star</span> Avaliações
+                        </button>
+                        <button type="button" class="account-nav-btn" data-account-view="security" aria-pressed="false">
+                            <span class="material-symbols-rounded">shield</span> Segurança
+                        </button>
+                    </nav>
+
+                    <div class="account-content">
+                        <section class="account-view ativa" data-account-panel="overview">
+                            <div class="account-section-heading">
+                                <div>
+                                    <h3>Seu EcoMap</h3>
+                                    <p>Acompanhe seus locais salvos e sua participação.</p>
+                                </div>
+                            </div>
+                            <button type="button" class="account-action-card" data-open-account-view="profile">
+                                <span class="account-action-icon"><span class="material-symbols-rounded">manage_accounts</span></span>
+                                <span><strong>Meus dados</strong><small>Confira e atualize seu nome e telefone.</small></span>
+                                <span class="material-symbols-rounded">chevron_right</span>
+                            </button>
+                            <button type="button" class="account-action-card" data-open-account-view="favorites">
+                                <span class="account-action-icon"><span class="material-symbols-rounded">favorite</span></span>
+                                <span><strong>Meus ecopontos favoritos</strong><small>Acesse rapidamente os locais que salvou.</small></span>
+                                <span class="material-symbols-rounded">chevron_right</span>
+                            </button>
+                            <button type="button" class="account-action-card" data-open-account-view="reviews">
+                                <span class="account-action-icon"><span class="material-symbols-rounded">rate_review</span></span>
+                                <span><strong>Minhas avaliações</strong><small>Consulte suas notas e comentários.</small></span>
+                                <span class="material-symbols-rounded">chevron_right</span>
+                            </button>
+                            <p class="account-privacy-note"><span class="material-symbols-rounded">lock</span> Seus dados de conta são acessados somente com sua sessão autenticada.</p>
+                        </section>
+
+                        <section class="account-view" data-account-panel="profile" hidden>
+                            <div class="account-section-heading">
+                                <div><h3>Meus dados</h3><p>Mantenha suas informações atualizadas.</p></div>
+                            </div>
+                            <form id="perfil-form" class="account-form">
+                                <label class="campo-label" for="perfil-nome">Nome completo</label>
+                                <input id="perfil-nome" class="input-form" name="nome" type="text" minlength="2" maxlength="150" autocomplete="name" required>
+                                <label class="campo-label" for="perfil-email">E-mail de acesso</label>
+                                <input id="perfil-email" class="input-form" name="email" type="email" readonly aria-describedby="perfil-email-ajuda">
+                                <small id="perfil-email-ajuda" class="account-field-help">O e-mail não pode ser alterado nesta versão.</small>
+                                <label class="campo-label" for="perfil-telefone">Telefone (opcional)</label>
+                                <input id="perfil-telefone" class="input-form" name="telefone" type="tel" maxlength="30" autocomplete="tel" placeholder="(98) 99999-9999">
+                                <p id="mensagem-perfil" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                                <button type="submit" class="btn-primario">Salvar alterações</button>
+                            </form>
+                        </section>
+
+                        <section class="account-view" data-account-panel="favorites" hidden>
+                            <div class="account-section-heading">
+                                <div><h3>Meus favoritos</h3><p>Seus ecopontos salvos para encontrar depois.</p></div>
+                            </div>
+                            <div id="lista-favoritos" class="account-list" aria-live="polite" aria-busy="false">
+                                <p class="estado-avaliacoes">Carregando favoritos...</p>
+                            </div>
+                        </section>
+
+                        <section class="account-view" data-account-panel="reviews" hidden>
+                            <div class="account-section-heading">
+                                <div><h3>Minhas avaliações</h3><p>Notas e comentários enviados por você.</p></div>
+                            </div>
+                            <div id="lista-minhas-avaliacoes" class="account-list" aria-live="polite" aria-busy="false">
+                                <p class="estado-avaliacoes">Carregando avaliações...</p>
+                            </div>
+                        </section>
+
+                        <section class="account-view" data-account-panel="security" hidden>
+                            <div class="account-section-heading">
+                                <div><h3>Segurança</h3><p>Altere sua senha para proteger sua conta.</p></div>
+                            </div>
+                            <form id="senha-form" class="account-form">
+                                <label class="campo-label" for="senha-atual">Senha atual</label>
+                                <input id="senha-atual" class="input-form" type="password" autocomplete="current-password" minlength="8" maxlength="128" required>
+                                <label class="campo-label" for="senha-nova">Nova senha</label>
+                                <input id="senha-nova" class="input-form" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+                                <label class="campo-label" for="senha-confirmacao">Confirme a nova senha</label>
+                                <input id="senha-confirmacao" class="input-form" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+                                <p id="mensagem-senha" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                                <button type="submit" class="btn-primario">Alterar senha</button>
+                            </form>
+                        </section>
+                    </div>
+
+                    <p id="mensagem-conta" class="mensagem-feedback account-message" role="status" aria-live="polite"></p>
+                    <button type="button" id="btn-sair" class="btn-sair-conta">
+                        <span class="material-symbols-rounded">logout</span> Sair da conta
+                    </button>
                 </div>
             </section>
         <!-- CONTEÚDO 4: Avaliações (Abre apenas ao clicar em um Ecoponto) -->
@@ -196,5 +310,6 @@
     <script src="config.js"></script>
     <script src="script.js"></script>
     <script src="auth.js"></script>
+    <script src="account.js"></script>
 </body>
 </html>
