@@ -312,7 +312,7 @@ test("DELETE /api/v1/ecopontos/:id inativa sem excluir fisicamente", async () =>
   // O middleware consulta o usuário primeiro; a rota DELETE executa o UPDATE
   // diretamente no pool. O mock precisa responder aos dois comandos distintos.
   db.query = async (sql, values) => {
-    if (/FROM usuarios WHERE id = \\$1/.test(sql)) {
+    if (sql.includes("FROM usuarios WHERE id = $1")) {
       return authenticateQuery(sql, values);
     }
 
