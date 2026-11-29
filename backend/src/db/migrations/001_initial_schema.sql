@@ -65,7 +65,7 @@ CREATE TABLE publicacoes (
     titulo VARCHAR(200) NOT NULL CHECK (length(btrim(titulo)) > 0),
     resumo VARCHAR(500) NOT NULL,
     conteudo TEXT NOT NULL,
-    imagem_url TEXT,
+    imagem_url TEXT NOT NULL,
     ativo BOOLEAN NOT NULL DEFAULT TRUE,
     data_publicacao TIMESTAMPTZ,
     criado_por UUID REFERENCES usuarios(id) ON DELETE RESTRICT,
@@ -140,7 +140,6 @@ CREATE TABLE comentarios (
         REFERENCES usuarios(id) ON DELETE RESTRICT,
     ecoponto_id UUID REFERENCES ecopontos(id) ON DELETE RESTRICT,
     publicacao_id UUID REFERENCES publicacoes(id) ON DELETE RESTRICT,
-    campanha_id UUID REFERENCES campanhas(id) ON DELETE RESTRICT,
     conteudo TEXT NOT NULL
         CHECK (length(btrim(conteudo)) BETWEEN 1 AND 2000),
     status VARCHAR(12) NOT NULL DEFAULT 'PENDENTE'
@@ -151,7 +150,7 @@ CREATE TABLE comentarios (
     data_cadastro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     data_atualizacao TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT ck_comentarios_alvo
-        CHECK (num_nonnulls(ecoponto_id, publicacao_id, campanha_id) = 1)
+        CHECK (num_nonnulls(ecoponto_id, publicacao_id) = 1)
 );
 
 CREATE INDEX ix_comentarios_ecoponto
@@ -162,9 +161,6 @@ CREATE INDEX ix_comentarios_publicacao
     ON comentarios (publicacao_id, data_cadastro DESC)
     WHERE publicacao_id IS NOT NULL AND status = 'APROVADO' AND ativo = TRUE;
 
-CREATE INDEX ix_comentarios_campanha
-    ON comentarios (campanha_id, data_cadastro DESC)
-    WHERE campanha_id IS NOT NULL AND status = 'APROVADO' AND ativo = TRUE;
 
 CREATE INDEX ix_comentarios_moderacao
     ON comentarios (status, data_cadastro)
