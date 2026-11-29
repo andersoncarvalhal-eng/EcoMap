@@ -52,8 +52,10 @@ npm run db:migrate
 ```
 
 A migração 002 importa os 23 ecopontos existentes no mapa e associa os materiais.
-Uma migração já aplicada não é executada novamente. Não edite migrações aplicadas;
-crie outro arquivo numerado.
+A migração 003 acrescenta a situação de moderação às avaliações de ecopontos,
+mantendo as avaliações antigas publicadas. Novas avaliações passam a aguardar
+aprovação administrativa. Uma migração já aplicada não é executada novamente.
+Não edite migrações aplicadas; crie outro arquivo numerado.
 
 ## Autenticação e autorização
 
@@ -82,6 +84,23 @@ npm run db:promote-admin -- admin@exemplo.com
 - `POST /api/v1/ecopontos`: cadastra para ADMIN.
 - `PUT /api/v1/ecopontos/:id`: atualiza para ADMIN.
 - `DELETE /api/v1/ecopontos/:id`: inativa para ADMIN, preservando histórico.
+- `PATCH /api/v1/admin/ecopontos/:id/reativar`: reativa um ecoponto inativo.
+
+## Painel administrativo
+
+Todas as rotas abaixo exigem JWT Bearer válido e perfil ADMIN confirmado no banco:
+
+- `GET /api/v1/admin/dashboard`: indicadores gerais e atividades recentes.
+- `GET /api/v1/admin/usuarios`: lista usuários com busca, filtros e paginação.
+- `PATCH /api/v1/admin/usuarios/:id`: altera perfil COMUM/ADMIN e situação ativa.
+- `GET /api/v1/admin/comentarios?status=PENDENTE`: fila de comentários para moderação.
+- `PATCH /api/v1/admin/comentarios/:id`: aprova ou rejeita um comentário.
+- `DELETE /api/v1/admin/comentarios/:id`: oculta um comentário sem apagar o histórico.
+- `GET /api/v1/admin/avaliacoes?status=PENDENTE`: fila de avaliações para moderação.
+- `PATCH /api/v1/admin/avaliacoes/:id`: aprova ou rejeita uma avaliação.
+
+O painel impede que o administrador altere a própria conta e impede a remoção
+do último administrador ativo. Senhas e hashes nunca são exibidos na listagem.
 
 ## Área do usuário
 
@@ -101,6 +120,9 @@ Todas as rotas abaixo exigem `Authorization: Bearer <token>`:
 - `GET /api/v1/ecopontos/:id/avaliacoes`: lista notas e comentários aprovados.
 - `POST /api/v1/ecopontos/:id/avaliacoes`: exige autenticação; grava uma nota por usuário/ecoponto e envia comentário opcional para moderação.
 - Comentários novos permanecem com status `PENDENTE` até aprovação administrativa.
+- Avaliações antigas permanecem aprovadas pela migração 003.
+- Novas notas são registradas como `PENDENTE` e só aparecem publicamente após aprovação.
+- Se o usuário alterar sua nota, ela retorna para a fila de moderação.
 
 Consulte `docs/ECOPONTOS-API.md` para payloads e detalhes.
 
