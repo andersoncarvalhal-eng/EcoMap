@@ -59,7 +59,7 @@ export function createReviewsRouter({ db = pool, secret } = {}) {
           "    AND status = 'APROVADO' AND ativo = TRUE " +
           "  ORDER BY data_cadastro DESC LIMIT 1" +
           ") c ON TRUE " +
-          "WHERE a.ecoponto_id = $1 " +
+          "WHERE a.ecoponto_id = $1 AND a.status = 'APROVADO' " +
           "ORDER BY a.data_atualizacao DESC",
         [req.params.id]
       );
@@ -103,10 +103,11 @@ export function createReviewsRouter({ db = pool, secret } = {}) {
         "WITH ponto AS (" +
           "  SELECT id FROM ecopontos WHERE id = $1 AND ativo = TRUE" +
           "), avaliacao AS (" +
-          "  INSERT INTO avaliacoes_ecoponto (ecoponto_id, usuario_id, nota) " +
-          "  SELECT ponto.id, $2, $3 FROM ponto WHERE TRUE " +
+          "  INSERT INTO avaliacoes_ecoponto (ecoponto_id, usuario_id, nota, status) " +
+          "  SELECT ponto.id, $2, $3, 'PENDENTE' FROM ponto WHERE TRUE " +
           "  ON CONFLICT (ecoponto_id, usuario_id) " +
-          "  DO UPDATE SET nota = EXCLUDED.nota " +
+          "  DO UPDATE SET nota = EXCLUDED.nota, status = 'PENDENTE', " +
+          "    moderado_por = NULL, moderado_em = NULL " +
           "  RETURNING id, ecoponto_id, usuario_id, nota, data_atualizacao" +
           "), comentario AS (" +
           "  INSERT INTO comentarios (usuario_id, ecoponto_id, conteudo) " +
@@ -127,8 +128,9 @@ export function createReviewsRouter({ db = pool, secret } = {}) {
 
       return res.status(201).json({
         message: comentario
-          ? "Avaliação registrada. Seu comentário ficará visível após moderação."
-          : "Sua avaliação foi registrada com sucesso.",
+          ? "Avaliação e comentário enviados para moderação. Eles ficarão visíveis após aprovação."
+          : "Avaliação enviada para moderação. A nota ficará visível após aprovação.",
+        avaliacao_moderada: true,
         avaliacao: result.rows[0],
         comentario_moderado: comentario !== null
       });
