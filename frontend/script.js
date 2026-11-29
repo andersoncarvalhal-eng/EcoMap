@@ -1,39 +1,83 @@
 /* ==========================================================================
    1. DADOS DOS ECOPONTOS
    ========================================================================== */
-const ecopontos = [
-    { 
-        nome: "Ecoponto Vila Isabel", lat: -2.562056, lng: -44.317597, 
-        materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", 
-        endereco: "Rua Dom Luis, 0, Vila Isabel",
-        avaliacoes: [
-            { autor: "João Pereira", nota: 5, texto: "Lugar organizado e os funcionários ajudam na separação.", data: "08/09/2026" },
-            { autor: "Maria Silva", nota: 4, texto: "Bom, mas a caçamba de entulho estava cheia ontem.", data: "02/09/2026" }
-        ] 
-    },
-    { nome: "Ecoponto Centro", lat: -2.538522, lng: -44.303649, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Anel Viário, Centro" },
-    { nome: "Ecoponto Parque Amazonas", lat: -2.550087, lng: -44.283697, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Rua A8, S/N, Parque Amazonas" },
-    { nome: "Ecoponto Sacavém", lat: -2.544458, lng: -44.276332, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Avenida dos Africanos S/N" },
-    { nome: "Ecoponto Parque dos Nobres", lat: -2.558026, lng: -44.276895, materiais: ["entulho", "poda", "reciclaveis", "eletronicos"], horario: "Seg a Sáb - 07h às 19h", endereco: "Rua dos Imperadores" },
-    { nome: "Ecoponto Barreto", lat: -2.544544, lng: -44.265465, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Rua Cinco de Janeiro, Vila Ivar Saldanha" },
-    { nome: "Ecoponto Anil", lat: -2.551205, lng: -44.235970, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Rua 02, Conjunto Rancho Dom Luiz, Anil" },
-    { nome: "Ecoponto São Cristóvão", lat: -2.570882, lng: -44.223548, materiais: ["entulho", "poda", "reciclaveis", "eletronicos"], horario: "Seg a Sáb - 07h às 19h", endereco: "R. Haroldo Paiva, 17, São Cristóvão" },
-    { nome: "Ecoponto Cidade Operária", lat: -2.564524, lng: -44.199934, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Avenida Esteban 203, Cidade Operária" },
-    { nome: "Ecoponto Jardim América", lat: -2.581850, lng: -44.192744, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Av. Três, Jardim América" },
-    { nome: "Ecoponto Mata Roma", lat: -2.583517, lng: -44.198661, materiais: ["entulho", "poda", "reciclaveis", "eletronicos"], horario: "Seg a Sáb - 07h às 19h", endereco: "Avenida Leste 103" },
-    { nome: "Ecoponto São Raimundo", lat: -2.593877, lng: -44.231921, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Rua 03, Quadra 50, São Raimundo" },
-    { nome: "Ecoponto Primavera", lat: -2.540161, lng: -44.195727, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Av. Contorno Sul, Residencial Primavera" },
-    { nome: "Ecoponto Itapiracó", lat: -2.532324, lng: -44.202870, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Avenida Joaquim Mochel, Cohatrac IV" },
-    { nome: "Ecoponto Angelim", lat: -2.531504, lng: -44.233297, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Rua 27, S/N, Angelim" },
-    { nome: "Ecoponto Res. Esperança", lat: -2.520644, lng: -44.240738, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Rua Doutor Ribeiro, s/nº" },
-    { nome: "Ecoponto Recanto dos Vinhais", lat: -2.520486, lng: -44.260233, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Rua Rio Anil, S/N" },
-    { nome: "Ecoponto Cohaserma", lat: -2.507279, lng: -44.248497, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Rua 14, S/N, Cohaserma" },
-    { nome: "Ecoponto Turu", lat: -2.502635, lng: -44.227143, materiais: ["entulho", "poda", "reciclaveis", "eletronicos"], horario: "Seg a Sáb - 07h às 19h", endereco: "Travessa G, S/N, Habitacional Turu" },
-    { nome: "Ecoponto São Francisco", lat: -2.511520, lng: -44.309319, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Avenida Ferreira Gullar, São Francisco" },
-    { nome: "Ecoponto Jardim Renascença", lat: -2.494579, lng: -44.288446, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Rua Netuno, Jardim Renascença" },
-    { nome: "Ecoponto Calhau Borborema", lat: -2.489720, lng: -44.269694, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Av. Borborema, S/N, Calhau" },
-    { nome: "Ecoponto Av. dos Holandeses", lat: -2.487730, lng: -44.245396, materiais: ["entulho", "poda", "reciclaveis"], horario: "Seg a Sáb - 07h às 19h", endereco: "Avenida dos Holandeses, S/N, Calhau" }
-];
+let ecopontos = [];
+let materiaisDisponiveis = [];
+const API_BASE_URL = String(window.ECOMAP_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
+let requisicaoEcopontosAtual = 0;
+
+async function requisicaoPublica(path) {
+    if (!API_BASE_URL) {
+        throw new Error("A API do EcoMap não está configurada para este endereço.");
+    }
+
+    let response;
+    try {
+        response = await fetch(API_BASE_URL + path, {
+            method: "GET",
+            headers: { Accept: "application/json" }
+        });
+    } catch (_error) {
+        throw new Error("Não foi possível conectar à API do EcoMap.");
+    }
+
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(payload.message || "A API não conseguiu concluir a consulta.");
+    }
+    return payload;
+}
+
+function escaparHtml(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, (caractere) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caractere]);
+}
+
+function normalizarEcoponto(item) {
+    if (!item || typeof item !== "object") return null;
+
+    const lat = Number(item.latitude);
+    const lng = Number(item.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+
+    return {
+        id: item.id,
+        nome: String(item.nome || "Ecoponto"),
+        lat,
+        lng,
+        materiais: Array.isArray(item.materiais) ? item.materiais : [],
+        horario: String(item.horario_funcionamento || "Horário não informado"),
+        endereco: String(item.endereco || "Endereço não informado"),
+        contato: item.contato ?? null,
+        avaliacoes: []
+    };
+}
+
+function atualizarFiltroMateriais(materiais) {
+    const select = document.getElementById("filtro-material");
+    const valorAnterior = select.value;
+
+    select.replaceChildren(new Option("Mostrar todos os materiais", "todos"));
+    materiais.forEach((material) => {
+        if (!material || typeof material.codigo !== "string") return;
+        select.add(new Option(material.nome || material.codigo, material.codigo));
+    });
+
+    const valorExiste = Array.from(select.options).some((option) => option.value === valorAnterior);
+    select.value = valorExiste ? valorAnterior : "todos";
+}
+
+function definirEstadoEcopontos(mensagem, tipo = "") {
+    const elemento = document.getElementById("estado-ecopontos");
+    if (!elemento) return;
+    elemento.textContent = mensagem;
+    elemento.className = "mensagem-feedback" + (tipo ? " " + tipo : "");
+}
 
 /* ==========================================================================
    2. CONFIGURAÇÃO GLOBAL DO MAPA
@@ -52,17 +96,19 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
    3. RENDERIZAÇÃO DOS PINOS
    ========================================================================== */
 function criarConteudoPopup(ponto, index) {
-    // Cria a URL do Google Maps dinamicamente com as coordenadas
     const linkRotaDinamico = `https://www.google.com/maps/dir/?api=1&destination=${ponto.lat},${ponto.lng}`;
+    const nome = escaparHtml(ponto.nome);
+    const endereco = escaparHtml(ponto.endereco);
+    const horario = escaparHtml(ponto.horario);
 
     return `
         <div class="popup-moderno">
-            <h3>${ponto.nome}</h3>
-            <div class="info-linha"><span class="material-symbols-rounded">location_on</span> <span>${ponto.endereco}</span></div>
-            <div class="info-linha"><span class="material-symbols-rounded">schedule</span> <span>${ponto.horario}</span></div>
+            <h3>${nome}</h3>
+            <div class="info-linha"><span class="material-symbols-rounded">location_on</span> <span>${endereco}</span></div>
+            <div class="info-linha"><span class="material-symbols-rounded">schedule</span> <span>${horario}</span></div>
             
             <div class="botoes-popup">
-                <a href="${linkRotaDinamico}" target="_blank" class="btn-rota">
+                <a href="${linkRotaDinamico}" target="_blank" rel="noopener noreferrer" class="btn-rota">
                     <span class="material-symbols-rounded">directions_car</span> Traçar Rota
                 </a>
                 <button class="btn-secundario" style="height: 44px;" onclick="abrirAvaliacoes(${index})">
@@ -73,21 +119,57 @@ function criarConteudoPopup(ponto, index) {
     `;
 }
 
-function carregarEcopontos(filtro = 'todos') {
-    marcadores.forEach(marcador => mapa.removeLayer(marcador));
-    marcadores = [];
+async function carregarEcopontos(filtro = "todos") {
+    const numeroRequisicao = ++requisicaoEcopontosAtual;
+    definirEstadoEcopontos("Carregando ecopontos...");
 
-    // O forEach agora recebe o "index" (posição no array) para vincularmos ao botão de avaliação
-    ecopontos.forEach((ponto, index) => {
-        if (!ponto.avaliacoes) ponto.avaliacoes = []; // Garante que todos tenham a lista de avaliações
+    const query = filtro && filtro !== "todos"
+        ? "?material=" + encodeURIComponent(filtro)
+        : "";
 
-        if (filtro === 'todos' || ponto.materiais.includes(filtro)) {
+    try {
+        const payload = await requisicaoPublica("/ecopontos" + query);
+        if (numeroRequisicao !== requisicaoEcopontosAtual) return;
+
+        if (!Array.isArray(payload.ecopontos)) {
+            throw new Error("A API retornou uma lista de ecopontos inválida.");
+        }
+
+        const novosEcopontos = payload.ecopontos
+            .map(normalizarEcoponto)
+            .filter(Boolean);
+
+        marcadores.forEach((marcador) => mapa.removeLayer(marcador));
+        marcadores = [];
+        ecopontos = novosEcopontos;
+
+        ecopontos.forEach((ponto, index) => {
             const marcador = L.marker([ponto.lat, ponto.lng]).addTo(mapa);
-            ponto.marcador = marcador; 
+            ponto.marcador = marcador;
             marcador.bindPopup(criarConteudoPopup(ponto, index));
             marcadores.push(marcador);
+        });
+
+        if (ecopontos.length === 0) {
+            definirEstadoEcopontos(
+                filtro === "todos"
+                    ? "Nenhum ecoponto ativo foi encontrado."
+                    : "Nenhum ecoponto encontrado para este material."
+            );
+        } else {
+            definirEstadoEcopontos(
+                ecopontos.length + (ecopontos.length === 1 ? " ecoponto encontrado." : " ecopontos encontrados."),
+                "sucesso"
+            );
         }
-    });
+    } catch (erro) {
+        if (numeroRequisicao !== requisicaoEcopontosAtual) return;
+        console.error("Erro ao carregar ecopontos da API:", erro);
+        definirEstadoEcopontos(
+            "Não foi possível carregar os ecopontos. Verifique sua conexão e tente novamente.",
+            "erro"
+        );
+    }
 }
 
 
@@ -238,8 +320,34 @@ elementosPainel.btnTogglePainel.addEventListener('click', alternarGaveta);
 window.addEventListener('load', checarTamanhoTela);
 window.addEventListener('resize', checarTamanhoTela);
 
-// Execução Inicial
-carregarEcopontos();
+// Carrega materiais e ecopontos diretamente da API/PostgreSQL.
+async function inicializarMapa() {
+    let materiaisCarregados = false;
+
+    try {
+        const payload = await requisicaoPublica("/materiais");
+        if (!Array.isArray(payload.materiais)) {
+            throw new Error("A API retornou uma lista de materiais inválida.");
+        }
+
+        materiaisDisponiveis = payload.materiais;
+        atualizarFiltroMateriais(materiaisDisponiveis);
+        materiaisCarregados = true;
+    } catch (erro) {
+        console.error("Erro ao carregar materiais da API:", erro);
+    }
+
+    await carregarEcopontos(elementosPainel.selectFiltro.value || "todos");
+
+    if (!materiaisCarregados && ecopontos.length > 0) {
+        definirEstadoEcopontos(
+            ecopontos.length + " ecopontos carregados, mas não foi possível carregar os filtros de materiais.",
+            "erro"
+        );
+    }
+}
+
+inicializarMapa();
 /* ==========================================================================
    7. LÓGICA DE AVALIAÇÕES E COMENTÁRIOS
    ========================================================================== */
