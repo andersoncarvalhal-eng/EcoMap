@@ -632,6 +632,7 @@ inicializarMapa();
 let ecopontoEmAvaliacao = null;
 let notaSelecionada = 0;
 let requisicaoAvaliacoesAtual = 0;
+let retornarParaAvaliacaoAposLogin = false;
 
 // Remove os registros legados que eram armazenados apenas no navegador do visitante.
 try {
@@ -792,11 +793,23 @@ function selecionarEstrela(nota) {
 }
 
 document.getElementById("btn-login-avaliacao").addEventListener("click", () => {
+    retornarParaAvaliacaoAposLogin = true;
     mudarAba("login");
 });
 
-window.addEventListener("ecomap:account-updated", () => {
+window.addEventListener("ecomap:account-updated", (event) => {
     atualizarAcessoFormularioAvaliacao();
+
+    if (retornarParaAvaliacaoAposLogin && event.detail?.user && ecopontoEmAvaliacao !== null) {
+        retornarParaAvaliacaoAposLogin = false;
+        const indexAtual = ecopontoEmAvaliacao;
+        abrirAvaliacoes(indexAtual).then(() => {
+            mostrarMensagemAvaliacao(
+                "Você entrou na sua conta. Agora pode enviar sua avaliação.",
+                "sucesso"
+            );
+        });
+    }
 });
 
 document.getElementById("btn-enviar-avaliacao").addEventListener("click", async (event) => {
