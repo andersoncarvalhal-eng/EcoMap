@@ -10,7 +10,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "db:migrate": "node src/db/migrate.js",
-    "test": "node --test"
+    "test": "node --test",
+    "db:promote-admin": "node src/db/promote-admin.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

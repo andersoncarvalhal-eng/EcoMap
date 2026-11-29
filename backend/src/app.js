@@ -4,6 +4,7 @@ import helmet from "helmet";
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
+import ecopontosRoutes from "./routes/ecopontos.routes.js";
 
 const app = express();
 
@@ -46,6 +47,7 @@ app.get("/api/v1", (_req, res) => {
 app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1", authRoutes);
 app.use("/api/v1", profileRoutes);
+app.use("/api/v1", ecopontosRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({
