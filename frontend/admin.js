@@ -520,6 +520,8 @@
         });
         document.getElementById("admin-moderacao-titulo").textContent =
             moderationType === "comentarios" ? "Comentários para moderação" : "Avaliações para moderação";
+        document.getElementById("admin-moderacao-excluir-todos").hidden = moderationType !== "comentarios";
+        document.getElementById("admin-moderacao-aviso").hidden = moderationType !== "comentarios";
         loadModeration();
     }
 
@@ -646,6 +648,41 @@
         }
     }
 
+    async function deleteAllComments(button) {
+        const confirmed = window.confirm(
+            "Confirma excluir TODOS os comentários ativos?\n\n" +
+            "Os textos deixarão de aparecer publicamente e sairão da fila administrativa. " +
+            "O histórico será preservado no banco de dados. As notas em estrelas NÃO serão apagadas."
+        );
+        if (!confirmed) return;
+
+        const labelOriginal = button.textContent;
+        button.disabled = true;
+        button.textContent = "Excluindo comentários...";
+
+        try {
+            const result = await request("/admin/comentarios", { method: "DELETE" });
+            await loadModeration();
+            await loadDashboard();
+            setMessage(
+                "admin-moderacao-message",
+                result.message || "Exclusão em lote concluída.",
+                "sucesso"
+            );
+            document.getElementById("admin-moderacao-status-texto").textContent =
+                String(result.total_excluidos ?? 0) + " comentário(s) removido(s)";
+        } catch (error) {
+            setMessage(
+                "admin-moderacao-message",
+                error.message || "Não foi possível excluir todos os comentários.",
+                "erro"
+            );
+        } finally {
+            button.disabled = false;
+            button.textContent = labelOriginal;
+        }
+    }
+
     document.getElementById("admin-btn-cancelar").addEventListener("click", resetPointForm);
     document.getElementById("admin-btn-atualizar").addEventListener("click", loadPointsDashboard);
     document.getElementById("admin-btn-buscar").addEventListener("click", loadPointsDashboard);
@@ -693,6 +730,9 @@
 
     document.getElementById("admin-moderacao-atualizar").addEventListener("click", loadModeration);
     document.getElementById("admin-moderacao-status").addEventListener("change", loadModeration);
+    document.getElementById("admin-moderacao-excluir-todos").addEventListener("click", (event) => {
+        deleteAllComments(event.currentTarget);
+    });
 
     window.addEventListener("ecomap:account-updated", (event) => {
         setAccess(event.detail?.user || null);
