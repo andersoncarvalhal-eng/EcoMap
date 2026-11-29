@@ -756,11 +756,15 @@ function renderizarAvaliacoes(ponto, avaliacoes, container) {
             estrelas.appendChild(estrela);
         }
 
-        const texto = document.createElement("p");
-        texto.className = "comentario-texto";
-        texto.textContent = avaliacao.texto || "Sem comentários adicionais.";
+        card.append(cabecalho, estrelas);
 
-        card.append(cabecalho, estrelas, texto);
+        if (typeof avaliacao.texto === "string" && avaliacao.texto.trim()) {
+            const texto = document.createElement("p");
+            texto.className = "comentario-texto";
+            texto.textContent = avaliacao.texto.trim();
+            card.appendChild(texto);
+        }
+
         container.appendChild(card);
     });
 }
