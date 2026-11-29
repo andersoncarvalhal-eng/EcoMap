@@ -182,6 +182,24 @@
                 card.appendChild(comment);
             }
 
+            if (item.status_avaliacao) {
+                const reviewStatus = document.createElement("span");
+                reviewStatus.className = "account-chip";
+                if (item.status_avaliacao === "PENDENTE") {
+                    reviewStatus.textContent = "Avaliação aguardando moderação";
+                    reviewStatus.classList.add("admin-chip-pending");
+                } else if (item.status_avaliacao === "APROVADO") {
+                    reviewStatus.textContent = "Avaliação publicada";
+                } else {
+                    reviewStatus.textContent = "Avaliação não publicada";
+                    reviewStatus.classList.add("inativo");
+                }
+                const reviewMeta = document.createElement("div");
+                reviewMeta.className = "account-list-meta";
+                reviewMeta.appendChild(reviewStatus);
+                card.appendChild(reviewMeta);
+            }
+
             if (item.status_comentario) {
                 const status = document.createElement("span");
                 status.className = "account-chip";
