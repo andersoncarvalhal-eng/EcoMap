@@ -349,3 +349,32 @@ test("ID de ecoponto inválido retorna 400", async () => {
     assert.equal(body.error, "INVALID_ECOPONTO_ID");
   });
 });
+
+
+test("PATCH /api/v1/admin/ecopontos/:id/reativar publica novamente um ecoponto inativo", async () => {
+  const token = await tokenFor("ADMIN");
+  const db = authenticatedDb("ADMIN");
+  const originalQuery = db.query.bind(db);
+  let reactivationValues = null;
+
+  db.query = async (sql, values) => {
+    if (sql.includes("FROM usuarios WHERE id = $1")) {
+      return originalQuery(sql, values);
+    }
+    assert.match(sql, /UPDATE ecopontos SET ativo = TRUE/);
+    reactivationValues = values;
+    return { rows: [{ id: POINT_ID }], rowCount: 1 };
+  };
+
+  await withServer(ecopontosApp(db), async (baseUrl) => {
+    const response = await fetch(baseUrl + "/api/v1/admin/ecopontos/" + POINT_ID + "/reativar", {
+      method: "PATCH",
+      headers: { Authorization: "Bearer " + token }
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.ativo, true);
+    assert.deepEqual(reactivationValues, [POINT_ID, "user-1"]);
+  });
+});
