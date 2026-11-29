@@ -50,7 +50,7 @@ app.use((_req, res) => {
 });
 
 app.use((error, _req, res, _next) => {
-  if (res.headersSent) return;
+  if (res.headersSent) return next(error);
 
   if (error.code === "CORS_ORIGIN_DENIED") {
     return res.status(403).json({
