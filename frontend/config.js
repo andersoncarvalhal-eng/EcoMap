@@ -5,6 +5,6 @@
     const hostLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
     window.ECOMAP_CONFIG = Object.freeze({
-        API_BASE_URL: hostLocal ? "http://localhost:10000/api/v1" : ""
+        API_BASE_URL: hostLocal ? "http://localhost:10000/api/v1" : "https://ecomap-api-mwce.onrender.com/api/v1"
     });
 })();
