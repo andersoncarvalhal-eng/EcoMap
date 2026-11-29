@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -16,7 +17,6 @@ app.use(helmet());
 
 app.use(cors({
   origin(origin, callback) {
-    // Requisições sem Origin (ex.: health check, curl e chamadas internas).
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
@@ -49,7 +49,7 @@ app.use((_req, res) => {
   });
 });
 
-app.use((error, _req, res, _next) => {
+app.use((error, _req, res, next) => {
   if (res.headersSent) return next(error);
 
   if (error.code === "CORS_ORIGIN_DENIED") {
@@ -59,7 +59,20 @@ app.use((error, _req, res, _next) => {
     });
   }
 
-  // Não expor detalhes internos ou segredos nas respostas públicas.
+  if (error.type === "entity.parse.failed") {
+    return res.status(400).json({
+      error: "INVALID_JSON",
+      message: "O corpo da requisição contém JSON inválido."
+    });
+  }
+
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({
+      error: "PAYLOAD_TOO_LARGE",
+      message: "O conteúdo enviado excede o limite permitido."
+    });
+  }
+
   return res.status(500).json({
     error: "INTERNAL_SERVER_ERROR",
     message: "Ocorreu um erro interno. Tente novamente."
