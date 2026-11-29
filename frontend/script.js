@@ -105,6 +105,7 @@ function definirEstadoEcopontos(mensagem, tipo = "") {
    ========================================================================== */
 let marcadores = [];
 let marcadorUsuario = null;
+let circuloPrecisaoUsuario = null;
 
 const mapa = L.map("mapa", {
     zoomControl: false,
@@ -139,13 +140,37 @@ const camadaCartografica = L.tileLayer(
 camadaCartografica.addTo(mapa);
 
 // Pino vetorial EcoMap com símbolo Unicode: não depende da fonte de ícones.
-const iconeEcoponto = L.divIcon({
-    className: "ecomap-marker-icon",
-    html: '<span class="ecomap-marker"><svg viewBox="0 0 44 52" aria-hidden="true" focusable="false"><path d="M22 2C12.1 2 4 10.1 4 20c0 12.1 18 30 18 30s18-17.9 18-30C40 10.1 31.9 2 22 2Z"/></svg><span class="ecomap-marker-symbol" aria-hidden="true">♻</span></span>',
-    iconSize: [44, 52],
-    iconAnchor: [22, 50],
-    popupAnchor: [0, -46]
+const ESTILOS_MATERIAIS = Object.freeze({
+    reciclaveis: { cor: "#16866f", simbolo: "♻", nome: "Recicláveis" },
+    eletronicos: { cor: "#3978bd", simbolo: "⚡", nome: "Eletrônicos" },
+    entulho: { cor: "#bd7740", simbolo: "▦", nome: "Construção e entulho" },
+    madeiras: { cor: "#93613f", simbolo: "▤", nome: "Madeiras" },
+    oleo_cozinha: { cor: "#c58a24", simbolo: "◉", nome: "Óleo de cozinha" },
+    pneus: { cor: "#657487", simbolo: "◎", nome: "Pneus" },
+    volumosos: { cor: "#8968ad", simbolo: "▣", nome: "Resíduos volumosos" },
+    poda: { cor: "#628f43", simbolo: "❧", nome: "Restos de poda" }
 });
+
+function criarIconeEcoponto(ponto) {
+    const filtroAtual = document.getElementById("filtro-material")?.value || "todos";
+    const codigoMaterial = filtroAtual !== "todos"
+        ? filtroAtual
+        : (ponto.materiais[0] || "reciclaveis");
+    const estilo = ESTILOS_MATERIAIS[codigoMaterial] || ESTILOS_MATERIAIS.reciclaveis;
+    const html = '<span class="ecomap-marker" style="--cor-marcador:' + estilo.cor
+        + '" title="' + estilo.nome + '"><svg viewBox="0 0 44 52" aria-hidden="true" focusable="false">'
+        + '<path d="M22 2C12.1 2 4 10.1 4 20c0 12.1 18 30 18 30s18-17.9 18-30C40 10.1 31.9 2 22 2Z"/>'
+        + '</svg><span class="ecomap-marker-symbol" aria-hidden="true">' + estilo.simbolo
+        + '</span></span>';
+
+    return L.divIcon({
+        className: "ecomap-marker-icon",
+        html,
+        iconSize: [44, 52],
+        iconAnchor: [22, 50],
+        popupAnchor: [0, -46]
+    });
+}
 
 function obterEspacamentoEnquadramentoMapa() {
     const painel = document.getElementById("painel");
@@ -254,7 +279,7 @@ async function carregarEcopontos(filtro = "todos") {
 
         ecopontos.forEach((ponto, index) => {
             const marcador = L.marker([ponto.lat, ponto.lng], {
-                icon: iconeEcoponto,
+                icon: criarIconeEcoponto(ponto),
                 title: ponto.nome,
                 alt: ponto.nome,
                 riseOnHover: true,
@@ -395,21 +420,96 @@ function centralizarRotaMaisProxima(posicaoUsuario) {
     }
 }
 
-elementosPainel.btnLocalizacao.addEventListener('click', function() {
-    const btn = this;
-    const estadoOriginal = btn.innerHTML;
-    btn.innerHTML = '<span class="material-symbols-rounded">hourglass_empty</span> Buscando...';
+function definirEstadoLocalizacao(mensagem, tipo = "") {
+    const elemento = document.getElementById("estado-localizacao");
+    if (!elemento) return;
+    elemento.textContent = mensagem || "";
+    elemento.className = "mensagem-feedback estado-localizacao" + (tipo ? " " + tipo : "");
+    elemento.hidden = !mensagem;
+}
 
-    if ("geolocation" in navigator) {
+function restaurarBotaoLocalizacao(botao, htmlOriginal) {
+    botao.disabled = false;
+    botao.removeAttribute("aria-busy");
+    botao.innerHTML = htmlOriginal;
+}
+
+function mensagemErroGeolocalizacao(erro) {
+    if (erro?.code === 1) {
+        return "A localização foi bloqueada. Permita o acesso à localização nas configurações do navegador e tente novamente.";
+    }
+    if (erro?.code === 2) {
+        return "O dispositivo não conseguiu determinar sua posição. Ative os serviços de localização do Windows ou do celular.";
+    }
+    if (erro?.code === 3) {
+        return "A localização demorou mais que o esperado. Tente novamente em um local com melhor sinal.";
+    }
+    return "Não foi possível obter sua localização. Confira as permissões do navegador e tente novamente.";
+}
+
+elementosPainel.btnLocalizacao.addEventListener("click", function() {
+    const botao = this;
+    const htmlOriginal = botao.innerHTML;
+
+    if (window.isSecureContext === false
+        && !["localhost", "127.0.0.1"].includes(window.location.hostname)) {
+        definirEstadoLocalizacao(
+            "A localização só funciona em uma conexão segura (HTTPS). Abra o endereço seguro do EcoMap.",
+            "erro"
+        );
+        return;
+    }
+
+    if (!navigator.geolocation
+        || typeof navigator.geolocation.getCurrentPosition !== "function") {
+        definirEstadoLocalizacao(
+            "Este navegador não oferece suporte à localização. Experimente uma versão atualizada do Chrome ou Edge.",
+            "erro"
+        );
+        return;
+    }
+
+    botao.disabled = true;
+    botao.setAttribute("aria-busy", "true");
+    botao.innerHTML = '<span class="material-symbols-rounded">hourglass_empty</span> Localizando...';
+    definirEstadoLocalizacao("Aguardando autorização e localização do dispositivo...");
+
+    try {
         navigator.geolocation.getCurrentPosition(
             (posicao) => {
-                const posicaoUsuario = L.latLng(posicao.coords.latitude, posicao.coords.longitude);
+                const latitude = Number(posicao.coords.latitude);
+                const longitude = Number(posicao.coords.longitude);
+                const precisao = Number(posicao.coords.accuracy);
 
-                // Gerenciamento do Marcador do Usuário
+                if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+                    definirEstadoLocalizacao(
+                        "O navegador retornou uma localização inválida. Tente novamente.",
+                        "erro"
+                    );
+                    restaurarBotaoLocalizacao(botao, htmlOriginal);
+                    return;
+                }
+
+                const posicaoUsuario = L.latLng(latitude, longitude);
+
                 if (marcadorUsuario) mapa.removeLayer(marcadorUsuario);
+                if (circuloPrecisaoUsuario) mapa.removeLayer(circuloPrecisaoUsuario);
+
+                if (Number.isFinite(precisao) && precisao > 0 && precisao <= 3000) {
+                    circuloPrecisaoUsuario = L.circle(posicaoUsuario, {
+                        radius: precisao,
+                        color: "#3978bd",
+                        weight: 1.5,
+                        opacity: 0.7,
+                        fillColor: "#3978bd",
+                        fillOpacity: 0.09,
+                        interactive: false
+                    }).addTo(mapa);
+                }
+
                 marcadorUsuario = L.circleMarker(posicaoUsuario, {
-                    radius: 9,
-                    fillColor: "#245d48",
+                    radius: 8,
+                    fillColor: "#3978bd",
                     color: "#ffffff",
                     weight: 3,
                     opacity: 1,
@@ -418,21 +518,43 @@ elementosPainel.btnLocalizacao.addEventListener('click', function() {
 
                 centralizarRotaMaisProxima(posicaoUsuario);
 
-                // Restauração da Interface
-                btn.innerHTML = estadoOriginal;
+                const precisaoTexto = Number.isFinite(precisao) && precisao > 0
+                    ? " (precisão aproximada de " + Math.round(precisao) + " m)"
+                    : "";
+                const tipoEstado = Number.isFinite(precisao) && precisao > 1000
+                    ? "aviso"
+                    : "sucesso";
+                definirEstadoLocalizacao(
+                    "Localização encontrada" + precisaoTexto + ". O ecoponto mais próximo foi destacado.",
+                    tipoEstado
+                );
+
+                restaurarBotaoLocalizacao(botao, htmlOriginal);
                 if (window.innerWidth <= 600) alternarGaveta();
             },
             (erro) => {
-                alert("Não foi possível acessar seu GPS. Verifique as permissões de localização do navegador.");
-                btn.innerHTML = estadoOriginal;
+                console.warn("EcoMap: falha ao obter localização do dispositivo.", {
+                    code: erro?.code,
+                    message: erro?.message
+                });
+                definirEstadoLocalizacao(mensagemErroGeolocalizacao(erro), "erro");
+                restaurarBotaoLocalizacao(botao, htmlOriginal);
+            },
+            {
+                enableHighAccuracy: false,
+                timeout: 20000,
+                maximumAge: 60000
             }
         );
-    } else {
-        alert("Seu navegador não suporta geolocalização.");
-        btn.innerHTML = estadoOriginal;
+    } catch (erro) {
+        console.error("EcoMap: erro ao iniciar geolocalização.", erro);
+        definirEstadoLocalizacao(
+            "O navegador não conseguiu iniciar a localização. Recarregue a página e tente novamente.",
+            "erro"
+        );
+        restaurarBotaoLocalizacao(botao, htmlOriginal);
     }
 });
-
 
 /* ==========================================================================
    6. RESPONSIVIDADE MOBILE (Gaveta Deslizante)
@@ -510,89 +632,79 @@ inicializarMapa();
    ========================================================================== */
 let ecopontoEmAvaliacao = null;
 let notaSelecionada = 0;
-const CHAVE_AVALIACOES = 'ecomap-avaliacoes-v1';
 let requisicaoAvaliacoesAtual = 0;
 
-// Os comentários iniciais permanecem no código. Novas avaliações são salvas
-// no navegador do visitante (localStorage), não em um servidor compartilhado.
-function lerAvaliacoesSalvas() {
-    const conteudo = window.localStorage.getItem(CHAVE_AVALIACOES);
-    if (!conteudo) return {};
-
-    const dados = JSON.parse(conteudo);
-    if (!dados || typeof dados !== 'object' || Array.isArray(dados)) {
-        throw new Error('O armazenamento de avaliações possui um formato inválido.');
-    }
-    return dados;
+// Remove os registros legados que eram armazenados apenas no navegador do visitante.
+try {
+    window.localStorage.removeItem("ecomap-avaliacoes-v1");
+} catch (erro) {
+    console.warn("EcoMap: não foi possível limpar avaliações locais antigas.", erro);
 }
 
-function obterAvaliacoesDoPonto(ponto) {
-    const dadosSalvos = lerAvaliacoesSalvas();
-    const avaliacoesSalvas = dadosSalvos[ponto.nome] ?? [];
-
-    if (!Array.isArray(avaliacoesSalvas)) {
-        throw new Error('A lista de avaliações deste ecoponto está inválida.');
-    }
-
-    return [...(ponto.avaliacoes ?? []), ...avaliacoesSalvas];
-}
-
-function criarMensagemEstado(texto, classe = 'estado-avaliacoes') {
-    const mensagem = document.createElement('p');
+function criarMensagemEstado(texto, classe = "estado-avaliacoes") {
+    const mensagem = document.createElement("p");
     mensagem.className = classe;
     mensagem.textContent = texto;
     return mensagem;
 }
 
+function atualizarAcessoFormularioAvaliacao() {
+    const autenticado = window.EcoMapAuth?.isAuthenticated?.() === true;
+    const formulario = document.getElementById("avaliacao-autenticada");
+    const convite = document.getElementById("avaliacao-visitante");
+
+    if (formulario) formulario.hidden = !autenticado;
+    if (convite) convite.hidden = autenticado;
+}
+
 function renderizarAvaliacoes(ponto, avaliacoes, container) {
     container.replaceChildren();
-    container.setAttribute('aria-busy', 'false');
+    container.setAttribute("aria-busy", "false");
 
     if (avaliacoes.length === 0) {
         container.appendChild(
-            criarMensagemEstado('Nenhuma avaliação ainda. Seja o primeiro!')
+            criarMensagemEstado("Nenhuma avaliação publicada ainda.")
         );
         return;
     }
 
     [...avaliacoes].reverse().forEach((avaliacao) => {
-        const card = document.createElement('article');
-        card.className = 'comentario-card';
+        const card = document.createElement("article");
+        card.className = "comentario-card";
 
-        const cabecalho = document.createElement('div');
-        cabecalho.className = 'comentario-header';
+        const cabecalho = document.createElement("div");
+        cabecalho.className = "comentario-header";
 
-        const autor = document.createElement('span');
-        autor.className = 'comentario-autor';
-        autor.textContent = avaliacao.autor || 'Visitante';
+        const autor = document.createElement("span");
+        autor.className = "comentario-autor";
+        autor.textContent = avaliacao.autor || "Usuário";
 
-        const data = document.createElement('span');
-        data.className = 'comentario-data';
-        const dataAvaliacao = avaliacao.data || '';
+        const data = document.createElement("span");
+        data.className = "comentario-data";
+        const dataAvaliacao = avaliacao.data || "";
         const dataConvertida = dataAvaliacao ? new Date(dataAvaliacao) : null;
         data.textContent = dataConvertida && !Number.isNaN(dataConvertida.getTime())
-            ? dataConvertida.toLocaleDateString('pt-BR')
+            ? dataConvertida.toLocaleDateString("pt-BR")
             : dataAvaliacao;
 
         cabecalho.append(autor, data);
 
-        const estrelas = document.createElement('div');
-        estrelas.className = 'estrelas-exibicao';
-        estrelas.setAttribute('role', 'img');
-        estrelas.setAttribute('aria-label', `Avaliação: ${avaliacao.nota} de 5 estrelas`);
+        const estrelas = document.createElement("div");
+        estrelas.className = "estrelas-exibicao";
+        estrelas.setAttribute("role", "img");
+        estrelas.setAttribute("aria-label", "Avaliação: " + avaliacao.nota + " de 5 estrelas");
 
         for (let i = 1; i <= 5; i++) {
-            const estrela = document.createElement('span');
-            estrela.className = `material-symbols-rounded${i <= avaliacao.nota ? '' : ' vazia'}`;
-            estrela.setAttribute('aria-hidden', 'true');
-            estrela.textContent = 'star';
+            const estrela = document.createElement("span");
+            estrela.className = "material-symbols-rounded" + (i <= avaliacao.nota ? "" : " vazia");
+            estrela.setAttribute("aria-hidden", "true");
+            estrela.textContent = "star";
             estrelas.appendChild(estrela);
         }
 
-        const texto = document.createElement('p');
-        texto.className = 'comentario-texto';
-        // textContent evita que comentários digitados sejam interpretados como HTML.
-        texto.textContent = avaliacao.texto || 'Sem comentários adicionais.';
+        const texto = document.createElement("p");
+        texto.className = "comentario-texto";
+        texto.textContent = avaliacao.texto || "Sem comentários adicionais.";
 
         card.append(cabecalho, estrelas, texto);
         container.appendChild(card);
@@ -601,27 +713,27 @@ function renderizarAvaliacoes(ponto, avaliacoes, container) {
 
 function mostrarErroCarregamento(container, indexEcoponto) {
     container.replaceChildren();
-    container.setAttribute('aria-busy', 'false');
+    container.setAttribute("aria-busy", "false");
     container.appendChild(
         criarMensagemEstado(
-            'Não foi possível carregar as avaliações. Verifique o armazenamento do navegador e tente novamente.',
-            'estado-avaliacoes estado-erro'
+            "Não foi possível carregar as avaliações. Verifique sua conexão e tente novamente.",
+            "estado-avaliacoes estado-erro"
         )
     );
 
-    const botaoTentarNovamente = document.createElement('button');
-    botaoTentarNovamente.type = 'button';
-    botaoTentarNovamente.className = 'btn-secundario btn-tentar-novamente';
-    botaoTentarNovamente.textContent = 'Tentar novamente';
-    botaoTentarNovamente.addEventListener('click', () => abrirAvaliacoes(indexEcoponto));
+    const botaoTentarNovamente = document.createElement("button");
+    botaoTentarNovamente.type = "button";
+    botaoTentarNovamente.className = "btn-secundario btn-tentar-novamente";
+    botaoTentarNovamente.textContent = "Tentar novamente";
+    botaoTentarNovamente.addEventListener("click", () => abrirAvaliacoes(indexEcoponto));
     container.appendChild(botaoTentarNovamente);
 }
 
-function mostrarMensagemAvaliacao(texto, tipo = '') {
-    const mensagem = document.getElementById('mensagem-avaliacao');
+function mostrarMensagemAvaliacao(texto, tipo = "") {
+    const mensagem = document.getElementById("mensagem-avaliacao");
     mensagem.textContent = texto;
-    mensagem.className = `mensagem-feedback${tipo ? ` ${tipo}` : ''}`;
-    mensagem.setAttribute('role', tipo === 'erro' ? 'alert' : 'status');
+    mensagem.className = "mensagem-feedback" + (tipo ? " " + tipo : "");
+    mensagem.setAttribute("role", tipo === "erro" ? "alert" : "status");
 }
 
 async function abrirAvaliacoes(indexEcoponto) {
@@ -629,50 +741,39 @@ async function abrirAvaliacoes(indexEcoponto) {
     if (!ponto) return;
 
     ecopontoEmAvaliacao = indexEcoponto;
-    document.getElementById('titulo-avaliacoes').innerText = ponto.nome;
-    document.getElementById('texto-avaliacao').value = '';
-    mostrarMensagemAvaliacao('');
+    document.getElementById("titulo-avaliacoes").textContent = ponto.nome;
+    document.getElementById("texto-avaliacao").value = "";
+    mostrarMensagemAvaliacao("");
     selecionarEstrela(0);
+    atualizarAcessoFormularioAvaliacao();
 
-    const container = document.getElementById('container-comentarios');
+    const container = document.getElementById("container-comentarios");
     const numeroRequisicao = ++requisicaoAvaliacoesAtual;
-    container.setAttribute('aria-busy', 'true');
-    container.replaceChildren(criarMensagemEstado('Carregando avaliações...'));
+    container.setAttribute("aria-busy", "true");
+    container.replaceChildren(criarMensagemEstado("Carregando avaliações..."));
 
-    document.querySelectorAll('.aba-btn').forEach(btn => btn.classList.remove('ativo'));
-    document.querySelectorAll('.conteudo-aba').forEach(aba => aba.classList.remove('ativa'));
-    document.getElementById('aba-avaliacoes').classList.add('ativa');
+    document.querySelectorAll(".aba-btn").forEach((btn) => btn.classList.remove("ativo"));
+    document.querySelectorAll(".conteudo-aba").forEach((aba) => aba.classList.remove("ativa"));
+    document.getElementById("aba-avaliacoes").classList.add("ativa");
 
-    if (window.innerWidth <= 600 && elementosPainel.painel.classList.contains('painel-recolhido')) {
+    if (window.innerWidth <= 600 && elementosPainel.painel.classList.contains("painel-recolhido")) {
         alternarGaveta();
     }
 
     try {
         const payload = await requisicaoPublica(
-            '/ecopontos/' + encodeURIComponent(ponto.id) + '/avaliacoes'
+            "/ecopontos/" + encodeURIComponent(ponto.id) + "/avaliacoes"
         );
         if (numeroRequisicao !== requisicaoAvaliacoesAtual) return;
 
         if (!Array.isArray(payload.avaliacoes)) {
-            throw new Error('A API retornou uma lista de avaliações inválida.');
+            throw new Error("A API retornou uma lista de avaliações inválida.");
         }
 
-        const avaliacoesLocais = obterAvaliacoesDoPonto(ponto);
-        renderizarAvaliacoes(ponto, [...payload.avaliacoes, ...avaliacoesLocais], container);
+        renderizarAvaliacoes(ponto, payload.avaliacoes, container);
     } catch (erro) {
         if (numeroRequisicao !== requisicaoAvaliacoesAtual) return;
-        console.error('Erro ao carregar avaliações:', erro);
-
-        try {
-            const avaliacoesLocais = obterAvaliacoesDoPonto(ponto);
-            if (avaliacoesLocais.length > 0) {
-                renderizarAvaliacoes(ponto, avaliacoesLocais, container);
-                return;
-            }
-        } catch (_erroLocal) {
-            // A mensagem abaixo cobre falha na API e no armazenamento local.
-        }
-
+        console.error("Erro ao carregar avaliações:", erro);
         mostrarErroCarregamento(container, indexEcoponto);
     }
 }
@@ -680,92 +781,75 @@ async function abrirAvaliacoes(indexEcoponto) {
 // As estrelas são botões reais: funcionam com Tab, Enter e Espaço.
 function selecionarEstrela(nota) {
     notaSelecionada = nota;
-    const estrelas = document.querySelectorAll('#seletor-estrelas .estrela');
+    const estrelas = document.querySelectorAll("#seletor-estrelas .estrela");
 
     estrelas.forEach((estrela, index) => {
         const selecionada = index < nota;
-        estrela.classList.toggle('ativa', selecionada);
-        estrela.setAttribute('aria-pressed', String(index + 1 === nota));
+        estrela.classList.toggle("ativa", selecionada);
+        estrela.setAttribute("aria-pressed", String(index + 1 === nota));
     });
 
-    if (nota > 0) mostrarMensagemAvaliacao('');
+    if (nota > 0) mostrarMensagemAvaliacao("");
 }
 
-// Usuários autenticados gravam a avaliação no PostgreSQL. Visitantes preservam o modo local legado.
-document.getElementById('btn-enviar-avaliacao').addEventListener('click', async (event) => {
+document.getElementById("btn-login-avaliacao").addEventListener("click", () => {
+    mudarAba("login");
+});
+
+window.addEventListener("ecomap:account-updated", () => {
+    atualizarAcessoFormularioAvaliacao();
+});
+
+document.getElementById("btn-enviar-avaliacao").addEventListener("click", async (event) => {
+    const auth = window.EcoMapAuth;
+
     if (ecopontoEmAvaliacao === null) {
-        mostrarMensagemAvaliacao('Selecione um ecoponto antes de enviar sua avaliação.', 'erro');
+        mostrarMensagemAvaliacao("Selecione um ecoponto antes de enviar sua avaliação.", "erro");
+        return;
+    }
+
+    if (!auth?.isAuthenticated?.()) {
+        atualizarAcessoFormularioAvaliacao();
+        mostrarMensagemAvaliacao("Entre na sua conta para enviar uma avaliação.", "erro");
         return;
     }
 
     if (notaSelecionada === 0) {
-        mostrarMensagemAvaliacao('Selecione uma nota de 1 a 5 estrelas antes de enviar.', 'erro');
-        document.querySelector('#seletor-estrelas .estrela')?.focus();
+        mostrarMensagemAvaliacao("Selecione uma nota de 1 a 5 estrelas antes de enviar.", "erro");
+        document.querySelector("#seletor-estrelas .estrela")?.focus();
         return;
     }
 
     const ponto = ecopontos[ecopontoEmAvaliacao];
-    const texto = document.getElementById('texto-avaliacao').value.trim();
-    const auth = window.EcoMapAuth;
-
-    if (auth?.isAuthenticated()) {
-        const button = event.currentTarget;
-        button.disabled = true;
-        try {
-            const result = await auth.request(
-                '/ecopontos/' + encodeURIComponent(ponto.id) + '/avaliacoes',
-                {
-                    method: 'POST',
-                    body: JSON.stringify({ nota: notaSelecionada, comentario: texto })
-                }
-            );
-
-            const indexAtual = ecopontoEmAvaliacao;
-            await abrirAvaliacoes(indexAtual);
-            mostrarMensagemAvaliacao(result.message || 'Sua avaliação foi registrada.', 'sucesso');
-            window.dispatchEvent(new Event('ecomap:reviews-updated'));
-        } catch (erro) {
-            mostrarMensagemAvaliacao(erro.message || 'Não foi possível enviar sua avaliação.', 'erro');
-        } finally {
-            button.disabled = false;
-        }
-        return;
-    }
-
-    const novaAvaliacao = {
-        autor: 'Visitante',
-        nota: notaSelecionada,
-        texto: texto || 'Sem comentários adicionais.',
-        data: new Date().toLocaleDateString('pt-BR')
-    };
+    const texto = document.getElementById("texto-avaliacao").value.trim();
+    const botao = event.currentTarget;
+    botao.disabled = true;
+    botao.setAttribute("aria-busy", "true");
 
     try {
-        const dadosSalvos = lerAvaliacoesSalvas();
-        const avaliacoesDoPonto = dadosSalvos[ponto.nome] ?? [];
-
-        if (!Array.isArray(avaliacoesDoPonto)) {
-            throw new Error('A lista de avaliações deste ecoponto está inválida.');
-        }
-
-        dadosSalvos[ponto.nome] = [...avaliacoesDoPonto, novaAvaliacao];
-        window.localStorage.setItem(CHAVE_AVALIACOES, JSON.stringify(dadosSalvos));
-
-        const container = document.getElementById('container-comentarios');
-        const avaliacoesAtualizadas = [
-            ...(ponto.avaliacoes ?? []),
-            ...dadosSalvos[ponto.nome]
-        ];
-        renderizarAvaliacoes(ponto, avaliacoesAtualizadas, container);
-
-        document.getElementById('texto-avaliacao').value = '';
-        selecionarEstrela(0);
-        mostrarMensagemAvaliacao('Esta avaliação foi salva somente neste navegador. Entre na sua conta para registrar no EcoMap.', 'sucesso');
-    } catch (erro) {
-        console.error('Erro ao salvar avaliação:', erro);
-        mostrarMensagemAvaliacao(
-            'Não foi possível salvar sua avaliação neste navegador. Verifique o armazenamento e tente novamente.',
-            'erro'
+        const result = await auth.request(
+            "/ecopontos/" + encodeURIComponent(ponto.id) + "/avaliacoes",
+            {
+                method: "POST",
+                body: JSON.stringify({ nota: notaSelecionada, comentario: texto })
+            }
         );
+
+        const indexAtual = ecopontoEmAvaliacao;
+        await abrirAvaliacoes(indexAtual);
+        mostrarMensagemAvaliacao(
+            result.message || "Sua avaliação foi enviada para moderação.",
+            "sucesso"
+        );
+        window.dispatchEvent(new Event("ecomap:reviews-updated"));
+    } catch (erro) {
+        mostrarMensagemAvaliacao(
+            erro.message || "Não foi possível enviar sua avaliação.",
+            "erro"
+        );
+    } finally {
+        botao.disabled = false;
+        botao.removeAttribute("aria-busy");
     }
 });
 
