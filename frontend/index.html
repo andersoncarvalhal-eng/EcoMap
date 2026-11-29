@@ -57,6 +57,7 @@
                     <button id="btn-localizacao" class="btn-secundario">
                         <span class="material-symbols-rounded">my_location</span> Buscar perto de mim
                     </button>
+                    <p id="estado-localizacao" class="mensagem-feedback estado-localizacao" role="status" aria-live="polite" hidden></p>
 
                     <label for="filtro-material">O que você quer descartar?</label>
                     <div class="select-wrapper">
@@ -64,6 +65,20 @@
                             <option value="todos">Mostrar todos os materiais</option>
                         </select>
                     </div>
+                    <details class="legenda-mapa">
+                        <summary>Entenda as cores dos marcadores</summary>
+                        <div class="legenda-mapa-itens">
+                            <span><i style="--cor-legenda:#16866f"></i>Recicláveis</span>
+                            <span><i style="--cor-legenda:#3978bd"></i>Eletrônicos</span>
+                            <span><i style="--cor-legenda:#bd7740"></i>Construção e entulho</span>
+                            <span><i style="--cor-legenda:#93613f"></i>Madeiras</span>
+                            <span><i style="--cor-legenda:#c58a24"></i>Óleo de cozinha</span>
+                            <span><i style="--cor-legenda:#657487"></i>Pneus</span>
+                            <span><i style="--cor-legenda:#8968ad"></i>Resíduos volumosos</span>
+                            <span><i style="--cor-legenda:#628f43"></i>Restos de poda</span>
+                        </div>
+                        <p>Ao filtrar um material, os marcadores destacam essa categoria.</p>
+                    </details>
                     <p id="estado-ecopontos" class="mensagem-feedback" role="status" aria-live="polite">Carregando ecopontos...</p>
                 </div>
             </section>
@@ -470,18 +485,27 @@
                 </div>
 
                 <div class="form-avaliacao">
-                    <h3>Deixe sua avaliação</h3>
-                    <div class="estrelas-input" id="seletor-estrelas" role="group" aria-label="Selecione uma nota de 1 a 5 estrelas">
-                        <button type="button" class="estrela" data-nota="1" aria-label="1 estrela" aria-pressed="false" onclick="selecionarEstrela(1)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
-                        <button type="button" class="estrela" data-nota="2" aria-label="2 estrelas" aria-pressed="false" onclick="selecionarEstrela(2)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
-                        <button type="button" class="estrela" data-nota="3" aria-label="3 estrelas" aria-pressed="false" onclick="selecionarEstrela(3)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
-                        <button type="button" class="estrela" data-nota="4" aria-label="4 estrelas" aria-pressed="false" onclick="selecionarEstrela(4)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
-                        <button type="button" class="estrela" data-nota="5" aria-label="5 estrelas" aria-pressed="false" onclick="selecionarEstrela(5)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
+                    <div id="avaliacao-visitante" class="avaliacao-login-gate" hidden>
+                        <span class="material-symbols-rounded" aria-hidden="true">rate_review</span>
+                        <h3>Quer avaliar este ecoponto?</h3>
+                        <p>Entre na sua conta para enviar uma nota e um comentário. Todas as avaliações passam por moderação antes da publicação.</p>
+                        <button type="button" id="btn-login-avaliacao" class="btn-primario">Entrar para avaliar</button>
                     </div>
-                    <p id="mensagem-avaliacao" class="mensagem-feedback" role="status" aria-live="polite"></p>
-                    <label class="campo-label" for="texto-avaliacao">Comentário (opcional)</label>
-                    <textarea id="texto-avaliacao" placeholder="Como foi o atendimento e a organização?" class="input-form area-texto"></textarea>
-                    <button type="button" class="btn-primario" id="btn-enviar-avaliacao">Enviar Avaliação</button>
+
+                    <div id="avaliacao-autenticada" hidden>
+                        <h3>Deixe sua avaliação</h3>
+                        <div class="estrelas-input" id="seletor-estrelas" role="group" aria-label="Selecione uma nota de 1 a 5 estrelas">
+                            <button type="button" class="estrela" data-nota="1" aria-label="1 estrela" aria-pressed="false" onclick="selecionarEstrela(1)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
+                            <button type="button" class="estrela" data-nota="2" aria-label="2 estrelas" aria-pressed="false" onclick="selecionarEstrela(2)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
+                            <button type="button" class="estrela" data-nota="3" aria-label="3 estrelas" aria-pressed="false" onclick="selecionarEstrela(3)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
+                            <button type="button" class="estrela" data-nota="4" aria-label="4 estrelas" aria-pressed="false" onclick="selecionarEstrela(4)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
+                            <button type="button" class="estrela" data-nota="5" aria-label="5 estrelas" aria-pressed="false" onclick="selecionarEstrela(5)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
+                        </div>
+                        <p id="mensagem-avaliacao" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                        <label class="campo-label" for="texto-avaliacao">Comentário (opcional)</label>
+                        <textarea id="texto-avaliacao" placeholder="Como foi o atendimento e a organização?" class="input-form area-texto" maxlength="2000"></textarea>
+                        <button type="button" class="btn-primario" id="btn-enviar-avaliacao">Enviar avaliação</button>
+                    </div>
                 </div>
             </section>
         </aside>
