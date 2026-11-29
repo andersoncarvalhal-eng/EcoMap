@@ -383,3 +383,239 @@ select {
     opacity: 0.65;
     cursor: wait;
 }
+
+
+/* ==========================================================================
+   10. ÁREA LOGADA — PAINEL DO USUÁRIO
+   ========================================================================== */
+.account-shell {
+    padding: 16px;
+    text-align: left;
+}
+.account-hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #047857, #065f46);
+    border-radius: 14px;
+}
+.account-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border: 2px solid rgba(255,255,255,.65);
+    border-radius: 50%;
+    background: rgba(255,255,255,.16);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+}
+.account-identity { min-width: 0; flex: 1; }
+.account-identity p { margin: 0 0 3px; color: #d1fae5; font-size: 11px; }
+.account-identity h2 {
+    overflow: hidden;
+    margin: 0 0 3px;
+    color: #ffffff;
+    font-size: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.account-identity span {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #d1fae5;
+    font-size: 11px;
+}
+.account-role {
+    align-self: flex-start;
+    padding: 5px 8px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+.account-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+}
+.account-stat {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 8px;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 11px;
+    background: #ffffff;
+    color: var(--cor-texto);
+    text-align: left;
+    cursor: pointer;
+}
+.account-stat > .material-symbols-rounded {
+    grid-row: 1 / 3;
+    color: var(--cor-primaria);
+    font-size: 24px;
+}
+.account-stat strong { font-size: 19px; line-height: 1.1; }
+.account-stat span:last-child { color: var(--cor-texto-secundario); font-size: 11px; }
+.account-nav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 4px;
+    border: 1px solid #e5e7eb;
+    border-radius: 11px;
+    background: #f9fafb;
+    scrollbar-width: thin;
+}
+.account-nav-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 38px;
+    padding: 7px 9px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--cor-texto-secundario);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.account-nav-btn .material-symbols-rounded { font-size: 17px; }
+.account-nav-btn.ativo {
+    background: #ffffff;
+    color: var(--cor-primaria);
+    box-shadow: 0 1px 3px rgba(0,0,0,.09);
+}
+.account-content { padding-top: 16px; }
+.account-view[hidden] { display: none !important; }
+.account-section-heading { margin-bottom: 13px; }
+.account-section-heading h3 { margin: 0 0 4px; color: var(--cor-texto); font-size: 16px; }
+.account-section-heading p { margin: 0; color: var(--cor-texto-secundario); font-size: 11px; line-height: 1.5; }
+.account-action-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 8px 0;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--cor-texto);
+    text-align: left;
+    cursor: pointer;
+}
+.account-action-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #ecfdf5;
+    color: var(--cor-primaria);
+}
+.account-action-card > span:nth-child(2) { flex: 1; min-width: 0; }
+.account-action-card strong, .account-action-card small { display: block; }
+.account-action-card strong { margin-bottom: 3px; font-size: 12px; }
+.account-action-card small { color: var(--cor-texto-secundario); font-size: 10px; line-height: 1.4; }
+.account-action-card > .material-symbols-rounded { color: #9ca3af; }
+.account-privacy-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 14px 2px 0;
+    color: var(--cor-texto-secundario);
+    font-size: 10px;
+    line-height: 1.5;
+}
+.account-privacy-note .material-symbols-rounded { color: var(--cor-primaria); font-size: 16px; }
+.account-form { text-align: left; }
+.account-form .input-form { margin-bottom: 12px; }
+.account-form input[readonly] { background: #f3f4f6; color: #6b7280; }
+.account-field-help { display: block; margin: -7px 0 12px; color: var(--cor-texto-secundario); font-size: 10px; }
+.account-list { display: grid; gap: 10px; }
+.account-list-card {
+    padding: 13px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+}
+.account-list-card h4 { margin: 0 0 5px; color: var(--cor-texto); font-size: 13px; }
+.account-list-card p { margin: 4px 0; color: var(--cor-texto-secundario); font-size: 11px; line-height: 1.45; }
+.account-list-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.account-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 7px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: #065f46;
+    font-size: 9px;
+    font-weight: 600;
+}
+.account-chip.inativo { background: #f3f4f6; color: #6b7280; }
+.account-card-actions { display: flex; gap: 8px; margin-top: 11px; }
+.account-card-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 7px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--cor-texto);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.account-card-actions button.primary {
+    border-color: var(--cor-primaria);
+    background: var(--cor-primaria);
+    color: #ffffff;
+}
+.account-card-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.account-review-stars { color: #b7791f; font-size: 13px; letter-spacing: 1px; }
+.account-message { margin: 12px 0 6px; }
+.btn-sair-conta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 8px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    background: #fff7f7;
+    color: #991b1b;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.btn-sair-conta .material-symbols-rounded { font-size: 18px; }
+@media (max-width: 600px) {
+    .account-shell { padding: 13px 15px 18px; }
+    .account-hero { padding: 15px; }
+    .account-nav-btn { padding: 7px 8px; }
+}
