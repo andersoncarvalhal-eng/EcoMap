@@ -256,88 +256,178 @@
                             <div class="account-section-heading">
                                 <div>
                                     <h3>Painel administrativo</h3>
-                                    <p>Gerencie os ecopontos publicados no EcoMap São Luís.</p>
+                                    <p>Gerencie os dados e a participação da comunidade EcoMap.</p>
                                 </div>
                             </div>
 
-                            <div class="admin-metrics" aria-label="Resumo dos ecopontos">
-                                <article class="admin-metric">
-                                    <span>Resultados</span>
-                                    <strong id="admin-total">0</strong>
-                                </article>
-                                <article class="admin-metric">
-                                    <span>Ativos</span>
-                                    <strong id="admin-ativos">0</strong>
-                                </article>
-                                <article class="admin-metric">
-                                    <span>Inativos</span>
-                                    <strong id="admin-inativos">0</strong>
-                                </article>
-                            </div>
+                            <nav class="admin-subnav" aria-label="Seções administrativas">
+                                <button type="button" class="admin-subnav-btn ativo" data-admin-section="dashboard" aria-pressed="true">Visão geral</button>
+                                <button type="button" class="admin-subnav-btn" data-admin-section="ecopontos" aria-pressed="false">Ecopontos</button>
+                                <button type="button" class="admin-subnav-btn" data-admin-section="usuarios" aria-pressed="false">Usuários</button>
+                                <button type="button" class="admin-subnav-btn" data-admin-section="moderacao" aria-pressed="false">Moderação</button>
+                            </nav>
 
-                            <div class="admin-toolbar">
-                                <label class="admin-search-label" for="admin-busca">Buscar ecoponto</label>
-                                <input id="admin-busca" class="input-form" type="search" maxlength="100" placeholder="Nome ou endereço">
-                                <div class="admin-toolbar-actions">
-                                    <button type="button" id="admin-btn-buscar" class="btn-secundario">Buscar</button>
-                                    <button type="button" id="admin-btn-atualizar" class="btn-secundario">Atualizar lista</button>
+                            <section class="admin-section" data-admin-section-panel="dashboard">
+                                <div class="admin-metrics admin-metrics-dashboard" aria-label="Indicadores gerais">
+                                    <article class="admin-metric"><span>Usuários</span><strong id="admin-dash-usuarios">0</strong></article>
+                                    <article class="admin-metric"><span>Usuários ativos</span><strong id="admin-dash-usuarios-ativos">0</strong></article>
+                                    <article class="admin-metric"><span>Ecopontos ativos</span><strong id="admin-dash-ecopontos">0</strong></article>
+                                    <article class="admin-metric"><span>Ecopontos inativos</span><strong id="admin-dash-ecopontos-inativos">0</strong></article>
+                                    <article class="admin-metric"><span>Avaliações pendentes</span><strong id="admin-dash-avaliacoes-pendentes">0</strong></article>
+                                    <article class="admin-metric"><span>Comentários pendentes</span><strong id="admin-dash-comentarios-pendentes">0</strong></article>
                                 </div>
-                            </div>
-
-                            <section class="admin-form-card">
-                                <div class="account-section-heading">
-                                    <div>
-                                        <h4 id="admin-form-title">Cadastrar ecoponto</h4>
-                                        <p>Preencha os dados e selecione os materiais aceitos.</p>
-                                    </div>
+                                <div class="admin-dashboard-rating">
+                                    <span>Média das avaliações publicadas</span>
+                                    <strong id="admin-dash-media">0,00 / 5</strong>
                                 </div>
-                                <form id="admin-ecoponto-form" class="account-form">
-                                    <label class="campo-label" for="admin-nome">Nome do ecoponto</label>
-                                    <input id="admin-nome" class="input-form" type="text" minlength="2" maxlength="180" required>
-
-                                    <label class="campo-label" for="admin-endereco">Endereço completo</label>
-                                    <input id="admin-endereco" class="input-form" type="text" minlength="2" maxlength="1000" required>
-
-                                    <div class="admin-coordinate-grid">
-                                        <div>
-                                            <label class="campo-label" for="admin-latitude">Latitude</label>
-                                            <input id="admin-latitude" class="input-form" type="number" min="-90" max="90" step="any" required>
-                                        </div>
-                                        <div>
-                                            <label class="campo-label" for="admin-longitude">Longitude</label>
-                                            <input id="admin-longitude" class="input-form" type="number" min="-180" max="180" step="any" required>
-                                        </div>
-                                    </div>
-
-                                    <label class="campo-label" for="admin-horario">Horário de funcionamento</label>
-                                    <input id="admin-horario" class="input-form" type="text" minlength="2" maxlength="160" placeholder="Segunda a sábado, 7h às 19h" required>
-
-                                    <label class="campo-label" for="admin-contato">Contato (opcional)</label>
-                                    <input id="admin-contato" class="input-form" type="text" maxlength="80" placeholder="Telefone ou informação de contato">
-
-                                    <fieldset class="admin-materials-fieldset">
-                                        <legend class="campo-label">Materiais aceitos</legend>
-                                        <div id="admin-materiais" class="admin-materials-grid">
-                                            <p class="estado-avaliacoes">Carregando materiais...</p>
-                                        </div>
-                                    </fieldset>
-
-                                    <p id="admin-form-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
-                                    <div class="admin-form-actions">
-                                        <button type="submit" id="admin-btn-salvar" class="btn-primario">Cadastrar ecoponto</button>
-                                        <button type="button" id="admin-btn-cancelar" class="btn-secundario" hidden>Cancelar edição</button>
-                                    </div>
-                                </form>
+                                <div class="admin-list-heading">
+                                    <h4>Atividades recentes</h4>
+                                    <button type="button" id="admin-btn-dashboard-atualizar" class="admin-text-button">Atualizar</button>
+                                </div>
+                                <div id="admin-atividades" class="account-list admin-activity-list" aria-live="polite" aria-busy="false">
+                                    <p class="estado-avaliacoes">Carregando atividades...</p>
+                                </div>
+                                <p id="admin-dashboard-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
                             </section>
 
-                            <div class="admin-list-heading">
-                                <h4>Ecopontos cadastrados</h4>
-                                <span id="admin-list-status" class="admin-list-status" role="status" aria-live="polite"></span>
-                            </div>
-                            <div id="admin-lista-ecopontos" class="account-list admin-list" aria-live="polite" aria-busy="false">
-                                <p class="estado-avaliacoes">Abra esta área para carregar os ecopontos.</p>
-                            </div>
-                            <p id="admin-message" class="mensagem-feedback account-message" role="status" aria-live="polite"></p>
+                            <section class="admin-section" data-admin-section-panel="ecopontos" hidden>
+                                <div class="admin-metrics" aria-label="Resumo dos ecopontos">
+                                    <article class="admin-metric"><span>Total cadastrados</span><strong id="admin-total">0</strong></article>
+                                    <article class="admin-metric"><span>Ativos</span><strong id="admin-ativos">0</strong></article>
+                                    <article class="admin-metric"><span>Inativos</span><strong id="admin-inativos">0</strong></article>
+                                </div>
+
+                                <div class="admin-toolbar">
+                                    <label class="admin-search-label" for="admin-busca">Buscar ecoponto</label>
+                                    <input id="admin-busca" class="input-form" type="search" maxlength="100" placeholder="Nome ou endereço">
+                                    <div class="admin-toolbar-actions">
+                                        <button type="button" id="admin-btn-buscar" class="btn-secundario">Buscar</button>
+                                        <button type="button" id="admin-btn-atualizar" class="btn-secundario">Atualizar lista</button>
+                                    </div>
+                                </div>
+
+                                <section class="admin-form-card">
+                                    <div class="account-section-heading">
+                                        <div>
+                                            <h4 id="admin-form-title">Cadastrar ecoponto</h4>
+                                            <p>Preencha os dados e selecione os materiais aceitos.</p>
+                                        </div>
+                                    </div>
+                                    <form id="admin-ecoponto-form" class="account-form">
+                                        <label class="campo-label" for="admin-nome">Nome do ecoponto</label>
+                                        <input id="admin-nome" class="input-form" type="text" minlength="2" maxlength="180" required>
+                                        <label class="campo-label" for="admin-endereco">Endereço completo</label>
+                                        <input id="admin-endereco" class="input-form" type="text" minlength="2" maxlength="1000" required>
+                                        <div class="admin-coordinate-grid">
+                                            <div>
+                                                <label class="campo-label" for="admin-latitude">Latitude</label>
+                                                <input id="admin-latitude" class="input-form" type="number" min="-90" max="90" step="any" required>
+                                            </div>
+                                            <div>
+                                                <label class="campo-label" for="admin-longitude">Longitude</label>
+                                                <input id="admin-longitude" class="input-form" type="number" min="-180" max="180" step="any" required>
+                                            </div>
+                                        </div>
+                                        <label class="campo-label" for="admin-horario">Horário de funcionamento</label>
+                                        <input id="admin-horario" class="input-form" type="text" minlength="2" maxlength="160" placeholder="Segunda a sábado, 7h às 19h" required>
+                                        <label class="campo-label" for="admin-contato">Contato (opcional)</label>
+                                        <input id="admin-contato" class="input-form" type="text" maxlength="80" placeholder="Telefone ou informação de contato">
+                                        <fieldset class="admin-materials-fieldset">
+                                            <legend class="campo-label">Materiais aceitos</legend>
+                                            <div id="admin-materiais" class="admin-materials-grid">
+                                                <p class="estado-avaliacoes">Carregando materiais...</p>
+                                            </div>
+                                        </fieldset>
+                                        <p id="admin-form-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                                        <div class="admin-form-actions">
+                                            <button type="submit" id="admin-btn-salvar" class="btn-primario">Cadastrar ecoponto</button>
+                                            <button type="button" id="admin-btn-cancelar" class="btn-secundario" hidden>Cancelar edição</button>
+                                        </div>
+                                    </form>
+                                </section>
+
+                                <div class="admin-list-heading">
+                                    <h4>Ecopontos cadastrados</h4>
+                                    <span id="admin-list-status" class="admin-list-status" role="status" aria-live="polite"></span>
+                                </div>
+                                <div id="admin-lista-ecopontos" class="account-list admin-list" aria-live="polite" aria-busy="false">
+                                    <p class="estado-avaliacoes">Abra esta área para carregar os ecopontos.</p>
+                                </div>
+                                <p id="admin-message" class="mensagem-feedback account-message" role="status" aria-live="polite"></p>
+                            </section>
+
+                            <section class="admin-section" data-admin-section-panel="usuarios" hidden>
+                                <div class="admin-toolbar">
+                                    <label class="admin-search-label" for="admin-usuarios-busca">Buscar usuário</label>
+                                    <input id="admin-usuarios-busca" class="input-form" type="search" maxlength="100" placeholder="Nome ou e-mail">
+                                    <div class="admin-filter-grid">
+                                        <div>
+                                            <label class="admin-search-label" for="admin-usuarios-situacao">Situação</label>
+                                            <select id="admin-usuarios-situacao" class="input-form">
+                                                <option value="TODOS">Todas</option>
+                                                <option value="ATIVOS">Ativos</option>
+                                                <option value="INATIVOS">Inativos</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="admin-search-label" for="admin-usuarios-tipo">Perfil</label>
+                                            <select id="admin-usuarios-tipo" class="input-form">
+                                                <option value="TODOS">Todos</option>
+                                                <option value="COMUM">Comum</option>
+                                                <option value="ADMIN">Administrador</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="admin-toolbar-actions">
+                                        <button type="button" id="admin-usuarios-buscar" class="btn-secundario">Aplicar filtros</button>
+                                        <button type="button" id="admin-usuarios-atualizar" class="btn-secundario">Atualizar</button>
+                                    </div>
+                                </div>
+                                <div class="admin-list-heading">
+                                    <h4>Contas cadastradas</h4>
+                                    <span id="admin-usuarios-status" class="admin-list-status" role="status" aria-live="polite"></span>
+                                </div>
+                                <div id="admin-usuarios-lista" class="account-list" aria-live="polite" aria-busy="false">
+                                    <p class="estado-avaliacoes">Abra esta seção para carregar os usuários.</p>
+                                </div>
+                                <div class="admin-pagination">
+                                    <button type="button" id="admin-usuarios-anterior" class="btn-secundario" disabled>Anterior</button>
+                                    <span id="admin-usuarios-pagina">Página 1 de 1</span>
+                                    <button type="button" id="admin-usuarios-proxima" class="btn-secundario" disabled>Próxima</button>
+                                </div>
+                                <p id="admin-usuarios-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                            </section>
+
+                            <section class="admin-section" data-admin-section-panel="moderacao" hidden>
+                                <div class="admin-moderation-summary">
+                                    <div><span>Comentários pendentes</span><strong id="admin-mod-comentarios-pendentes">0</strong></div>
+                                    <div><span>Avaliações pendentes</span><strong id="admin-mod-avaliacoes-pendentes">0</strong></div>
+                                </div>
+                                <div class="admin-moderation-tabs">
+                                    <button type="button" class="admin-moderation-btn ativo" data-admin-moderation="comentarios" aria-pressed="true">Comentários</button>
+                                    <button type="button" class="admin-moderation-btn" data-admin-moderation="avaliacoes" aria-pressed="false">Avaliações</button>
+                                </div>
+                                <div class="admin-toolbar">
+                                    <label class="admin-search-label" for="admin-moderacao-status">Filtrar situação</label>
+                                    <select id="admin-moderacao-status" class="input-form">
+                                        <option value="PENDENTE">Pendentes</option>
+                                        <option value="APROVADO">Aprovados</option>
+                                        <option value="REJEITADO">Rejeitados</option>
+                                        <option value="TODOS">Todas as situações</option>
+                                    </select>
+                                    <div class="admin-toolbar-actions">
+                                        <button type="button" id="admin-moderacao-atualizar" class="btn-secundario">Atualizar fila</button>
+                                    </div>
+                                </div>
+                                <div class="admin-list-heading">
+                                    <h4 id="admin-moderacao-titulo">Comentários para moderação</h4>
+                                    <span id="admin-moderacao-status-texto" class="admin-list-status" role="status" aria-live="polite"></span>
+                                </div>
+                                <div id="admin-moderacao-lista" class="account-list" aria-live="polite" aria-busy="false">
+                                    <p class="estado-avaliacoes">Abra esta seção para carregar a fila.</p>
+                                </div>
+                                <p id="admin-moderacao-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                            </section>
                         </section>
 
                         <section class="account-view" data-account-panel="security" hidden>
