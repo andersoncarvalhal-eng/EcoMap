@@ -120,17 +120,23 @@ function criarConteudoPopup(ponto, index) {
     const nome = escaparHtml(ponto.nome);
     const endereco = escaparHtml(ponto.endereco);
     const horario = escaparHtml(ponto.horario);
+    const id = escaparHtml(ponto.id);
+    const favorito = window.EcoMapAuth?.isFavorite?.(ponto.id) === true;
 
     return `
         <div class="popup-moderno">
             <h3>${nome}</h3>
             <div class="info-linha"><span class="material-symbols-rounded">location_on</span> <span>${endereco}</span></div>
             <div class="info-linha"><span class="material-symbols-rounded">schedule</span> <span>${horario}</span></div>
-            
+
             <div class="botoes-popup">
                 <a href="${linkRotaDinamico}" target="_blank" rel="noopener noreferrer" class="btn-rota">
                     <span class="material-symbols-rounded">directions_car</span> Traçar Rota
                 </a>
+                <button class="btn-secundario btn-favorito" style="height: 44px;" onclick="window.EcoMapAuth && window.EcoMapAuth.toggleFavorite('${id}')">
+                    <span class="material-symbols-rounded">${favorito ? "favorite" : "favorite_border"}</span>
+                    ${favorito ? "Remover dos favoritos" : "Salvar favorito"}
+                </button>
                 <button class="btn-secundario" style="height: 44px;" onclick="abrirAvaliacoes(${index})">
                     <span class="material-symbols-rounded">star</span> Ver Avaliações
                 </button>
@@ -455,7 +461,11 @@ function renderizarAvaliacoes(ponto, avaliacoes, container) {
 
         const data = document.createElement('span');
         data.className = 'comentario-data';
-        data.textContent = avaliacao.data || '';
+        const dataAvaliacao = avaliacao.data || '';
+        const dataConvertida = dataAvaliacao ? new Date(dataAvaliacao) : null;
+        data.textContent = dataConvertida && !Number.isNaN(dataConvertida.getTime())
+            ? dataConvertida.toLocaleDateString('pt-BR')
+            : dataAvaliacao;
 
         cabecalho.append(autor, data);
 
@@ -507,7 +517,7 @@ function mostrarMensagemAvaliacao(texto, tipo = '') {
     mensagem.setAttribute('role', tipo === 'erro' ? 'alert' : 'status');
 }
 
-function abrirAvaliacoes(indexEcoponto) {
+async function abrirAvaliacoes(indexEcoponto) {
     const ponto = ecopontos[indexEcoponto];
     if (!ponto) return;
 
@@ -520,31 +530,43 @@ function abrirAvaliacoes(indexEcoponto) {
     const container = document.getElementById('container-comentarios');
     const numeroRequisicao = ++requisicaoAvaliacoesAtual;
     container.setAttribute('aria-busy', 'true');
-    container.replaceChildren(
-        criarMensagemEstado('Carregando avaliações...')
-    );
+    container.replaceChildren(criarMensagemEstado('Carregando avaliações...'));
 
-    // Cede um ciclo ao navegador para que o estado de carregamento seja anunciado
-    // antes da leitura síncrona do localStorage.
-    window.setTimeout(() => {
-        if (numeroRequisicao !== requisicaoAvaliacoesAtual) return;
-
-        try {
-            const avaliacoes = obterAvaliacoesDoPonto(ponto);
-            renderizarAvaliacoes(ponto, avaliacoes, container);
-        } catch (erro) {
-            console.error('Erro ao carregar avaliações:', erro);
-            mostrarErroCarregamento(container, indexEcoponto);
-        }
-    }, 0);
-
-    // Abre a tela de avaliações sem deixar uma aba anterior marcada como ativa.
     document.querySelectorAll('.aba-btn').forEach(btn => btn.classList.remove('ativo'));
     document.querySelectorAll('.conteudo-aba').forEach(aba => aba.classList.remove('ativa'));
     document.getElementById('aba-avaliacoes').classList.add('ativa');
 
     if (window.innerWidth <= 600 && elementosPainel.painel.classList.contains('painel-recolhido')) {
         alternarGaveta();
+    }
+
+    try {
+        const payload = await requisicaoPublica(
+            '/ecopontos/' + encodeURIComponent(ponto.id) + '/avaliacoes'
+        );
+        if (numeroRequisicao !== requisicaoAvaliacoesAtual) return;
+
+        if (!Array.isArray(payload.avaliacoes)) {
+            throw new Error('A API retornou uma lista de avaliações inválida.');
+        }
+
+        const avaliacoesLocais = obterAvaliacoesDoPonto(ponto);
+        renderizarAvaliacoes(ponto, [...payload.avaliacoes, ...avaliacoesLocais], container);
+    } catch (erro) {
+        if (numeroRequisicao !== requisicaoAvaliacoesAtual) return;
+        console.error('Erro ao carregar avaliações:', erro);
+
+        try {
+            const avaliacoesLocais = obterAvaliacoesDoPonto(ponto);
+            if (avaliacoesLocais.length > 0) {
+                renderizarAvaliacoes(ponto, avaliacoesLocais, container);
+                return;
+            }
+        } catch (_erroLocal) {
+            // A mensagem abaixo cobre falha na API e no armazenamento local.
+        }
+
+        mostrarErroCarregamento(container, indexEcoponto);
     }
 }
 
@@ -562,8 +584,8 @@ function selecionarEstrela(nota) {
     if (nota > 0) mostrarMensagemAvaliacao('');
 }
 
-// Envia a avaliação para o armazenamento local, sem simular um usuário autenticado.
-document.getElementById('btn-enviar-avaliacao').addEventListener('click', () => {
+// Usuários autenticados gravam a avaliação no PostgreSQL. Visitantes preservam o modo local legado.
+document.getElementById('btn-enviar-avaliacao').addEventListener('click', async (event) => {
     if (ecopontoEmAvaliacao === null) {
         mostrarMensagemAvaliacao('Selecione um ecoponto antes de enviar sua avaliação.', 'erro');
         return;
@@ -577,6 +599,32 @@ document.getElementById('btn-enviar-avaliacao').addEventListener('click', () => 
 
     const ponto = ecopontos[ecopontoEmAvaliacao];
     const texto = document.getElementById('texto-avaliacao').value.trim();
+    const auth = window.EcoMapAuth;
+
+    if (auth?.isAuthenticated()) {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+            const result = await auth.request(
+                '/ecopontos/' + encodeURIComponent(ponto.id) + '/avaliacoes',
+                {
+                    method: 'POST',
+                    body: JSON.stringify({ nota: notaSelecionada, comentario: texto })
+                }
+            );
+
+            const indexAtual = ecopontoEmAvaliacao;
+            await abrirAvaliacoes(indexAtual);
+            mostrarMensagemAvaliacao(result.message || 'Sua avaliação foi registrada.', 'sucesso');
+            window.dispatchEvent(new Event('ecomap:reviews-updated'));
+        } catch (erro) {
+            mostrarMensagemAvaliacao(erro.message || 'Não foi possível enviar sua avaliação.', 'erro');
+        } finally {
+            button.disabled = false;
+        }
+        return;
+    }
+
     const novaAvaliacao = {
         autor: 'Visitante',
         nota: notaSelecionada,
@@ -604,7 +652,7 @@ document.getElementById('btn-enviar-avaliacao').addEventListener('click', () => 
 
         document.getElementById('texto-avaliacao').value = '';
         selecionarEstrela(0);
-        mostrarMensagemAvaliacao('Sua avaliação foi salva neste navegador.', 'sucesso');
+        mostrarMensagemAvaliacao('Esta avaliação foi salva somente neste navegador. Entre na sua conta para registrar no EcoMap.', 'sucesso');
     } catch (erro) {
         console.error('Erro ao salvar avaliação:', erro);
         mostrarMensagemAvaliacao(
@@ -613,3 +661,25 @@ document.getElementById('btn-enviar-avaliacao').addEventListener('click', () => 
         );
     }
 });
+
+function atualizarPopupsEcopontos() {
+    ecopontos.forEach((ponto, index) => {
+        if (ponto.marcador) {
+            ponto.marcador.setPopupContent(criarConteudoPopup(ponto, index));
+        }
+    });
+}
+
+window.EcoMapMap = {
+    refreshFavoritePopups: atualizarPopupsEcopontos,
+    async focusEcoponto(ecopontoId) {
+        elementosPainel.selectFiltro.value = 'todos';
+        await carregarEcopontos('todos');
+        const ponto = ecopontos.find((item) => item.id === ecopontoId);
+        if (!ponto) return;
+
+        mudarAba('mapa');
+        mapa.setView([ponto.lat, ponto.lng], 15);
+        if (ponto.marcador) ponto.marcador.openPopup();
+    }
+};
