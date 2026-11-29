@@ -91,6 +91,28 @@ As permissões são verificadas pela API em cada operação. Ocultar um botão n
 
 ```text
 EcoMap/
+├── .github/
+│   └── workflows/
+│       └── testes.yml
+├── backend/
+│   ├── src/
+│   │   ├── auth/
+│   │   ├── db/
+│   │   │   └── migrations/
+│   │   ├── middleware/
+│   │   ├── routes/
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── test/
+│   ├── .env.example
+│   ├── package.json
+│   ├── package-lock.json
+│   └── README.md
+├── docs/
+│   ├── ECOPONTOS-API.md
+│   ├── ARQUITETURA.md
+│   ├── DIAGNOSTICO-REPOSITORIO.md
+│   └── RENDER-TRANSICAO.md
 ├── frontend/
 │   ├── index.html
 │   ├── config.js
@@ -98,22 +120,15 @@ EcoMap/
 │   ├── auth.js
 │   ├── account.js
 │   ├── admin.js
-│   └── style.css
-│
-├── backend/
-│   ├── src/
-│   │   ├── auth/
-│   │   ├── db/
-│   │   │   └── migrations/
-│   │   ├── middleware/
-│   │   └── routes/
-│   ├── test/
-│   ├── .env.example
-│   └── package.json
-│
-└── docs/
-    └── documentação técnica
+│   ├── style.css
+│   ├── refinamento-visual.css
+│   └── polimento-profissional.css
+├── .gitignore
+├── README-ETAPA0.md
+└── README.md
 ```
+
+Os arquivos antigos `index.html`, `script.js` e `style.css` que ficavam na raiz foram removidos. A aplicação web atual está concentrada em `frontend/`, separada da API em `backend/`.
 
 ## Executar localmente
 
@@ -244,11 +259,13 @@ Todas as rotas estão sob o prefixo `/api/v1`.
 
 As rotas privadas exigem o cabeçalho `Authorization: Bearer <token>`. As rotas administrativas também exigem perfil ADMIN ativo, validado no banco.
 
-A documentação detalhada de payloads, filtros e respostas está em:
+A documentação de uso da API e do backend está em:
 
 - [Documentação da API de ecopontos](docs/ECOPONTOS-API.md)
 - [Documentação do backend, autenticação e administração](backend/README.md)
-- [Arquitetura do projeto](docs/ARQUITETURA.md)
+
+**Documentos históricos:** `README-ETAPA0.md` e os arquivos de diagnóstico e transição em `docs/` foram preservados para rastreabilidade do projeto. Eles registram etapas anteriores e podem não refletir integralmente a implementação atual; em caso de divergência, consulte o código em `frontend/` e `backend/` e esta documentação principal.
+
 
 ## Publicação
 
