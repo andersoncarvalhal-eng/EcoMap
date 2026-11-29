@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMap São Luís | Descarte e reciclagem</title>
+    <meta name="description" content="Encontre ecopontos em São Luís e descubra onde entregar seus resíduos com responsabilidade.">
+
+    <!-- Fontes e Ícones -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0" rel="stylesheet" />
+    
+    <!-- Bibliotecas Externas (Leaflet) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Estilos Locais -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="refinamento-visual.css">
+    <link rel="stylesheet" href="polimento-profissional.css">
+</head>
+<body>
+
+    <main class="app-container">
+        
+        <!-- Painel de Controle Flutuante -->
+        <aside class="painel-flutuante" id="painel">
+            <button type="button" class="mobile-handle" id="btn-toggle-painel" aria-label="Recolher painel" aria-expanded="true"></button>
+            
+            <header id="cabecalho-painel">
+                <div class="logo">
+                    <span class="material-symbols-rounded icone-logo">recycling</span>
+                    <div>
+                        <h1>EcoMap São Luís</h1>
+                        <p>Descarte consciente</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Navegação -->
+            <nav class="abas-nav">
+                <button class="aba-btn ativo" onclick="mudarAba('mapa')">
+                    <span class="material-symbols-rounded">explore</span> Explorar
+                </button>
+                <button class="aba-btn" onclick="mudarAba('info')">
+                    <span class="material-symbols-rounded">info</span> Sobre
+                </button>
+                <button id="aba-login-btn" class="aba-btn" onclick="mudarAba('login')">
+                    <span class="material-symbols-rounded">person</span> <span id="aba-login-label">Entrar</span>
+                </button>
+            </nav>
+
+            <!-- CONTEÚDO 1: Mapa e Filtros -->
+            <section id="aba-mapa" class="conteudo-aba ativa">
+                <div class="filtros">
+                    <button id="btn-localizacao" class="btn-secundario">
+                        <span class="material-symbols-rounded">my_location</span> Buscar perto de mim
+                    </button>
+                    <p id="estado-localizacao" class="mensagem-feedback estado-localizacao" role="status" aria-live="polite" hidden></p>
+
+                    <label for="filtro-material">O que você quer descartar?</label>
+                    <div class="select-wrapper">
+                        <select id="filtro-material">
+                            <option value="todos">Mostrar todos os materiais</option>
+                        </select>
+                    </div>
+                    <details class="legenda-mapa">
+                        <summary>Entenda as cores dos marcadores</summary>
+                        <div class="legenda-mapa-itens">
+                            <span><i style="--cor-legenda:#16866f"></i>Recicláveis</span>
+                            <span><i style="--cor-legenda:#3978bd"></i>Eletrônicos</span>
+                            <span><i style="--cor-legenda:#bd7740"></i>Construção e entulho</span>
+                            <span><i style="--cor-legenda:#93613f"></i>Madeiras</span>
+                            <span><i style="--cor-legenda:#c58a24"></i>Óleo de cozinha</span>
+                            <span><i style="--cor-legenda:#657487"></i>Pneus</span>
+                            <span><i style="--cor-legenda:#8968ad"></i>Resíduos volumosos</span>
+                            <span><i style="--cor-legenda:#628f43"></i>Restos de poda</span>
+                        </div>
+                        <p>Ao filtrar um material, os marcadores destacam essa categoria.</p>
+                    </details>
+                    <p id="estado-ecopontos" class="mensagem-feedback" role="status" aria-live="polite">Carregando ecopontos...</p>
+                </div>
+            </section>
+
+            <!-- CONTEÚDO 2: Informações -->
+            <section id="aba-info" class="conteudo-aba">
+                <div class="info-texto">
+                    <h2>Como funcionam?</h2>
+                    <p>Os Ecopontos são pontos de entrega voluntária de pequenos volumes, distribuídos por diversos bairros da cidade. O objetivo é garantir um local para a destinação adequada dos resíduos que não são recolhidos pela coleta porta a porta (Lei Federal 12.305/2010).</p>
+
+                    <h3>O que são resíduos recicláveis?</h3>
+                    <p>Compostos, principalmente, por metais (aço e alumínio), papel, papelão, tetrapak, diferentes tipos de plásticos e vidro.</p>
+
+                    <h3>O que são resíduos volumosos?</h3>
+                    <p>Aqueles com grandes volumes e dificuldade de manejo: móveis, eletrodomésticos, pneus, sucatas, entulhos de obras, restos de poda e capina etc.</p>
+
+                    <h3>Regras e Limites (Por pessoa/dia)</h3>
+                    <p><strong><span class="material-symbols-rounded" style="font-size:16px; vertical-align:middle;">schedule</span> Horário:</strong> Segunda a sábado, das 7h às 19h.</p>
+                    
+                    <ul class="lista-regras">
+                        <li><span class="material-symbols-rounded">tv</span> <div><strong>Eletrônicos:</strong> até 3 unidades</div></li>
+                        <li><span class="material-symbols-rounded">construction</span> <div><strong>Entulho:</strong> até 2m³ (caixa d'água de 2.000L)</div></li>
+                        <li><span class="material-symbols-rounded">carpenter</span> <div><strong>Madeiras:</strong> até 2m³</div></li>
+                        <li><span class="material-symbols-rounded">oil_barrel</span> <div><strong>Óleo de cozinha:</strong> até 6 litros</div></li>
+                        <li><span class="material-symbols-rounded">tire_repair</span> <div><strong>Pneus:</strong> até 4 unidades</div></li>
+                        <li><span class="material-symbols-rounded">eco</span> <div><strong>Podas e Capina:</strong> até 2m³</div></li>
+                        <li><span class="material-symbols-rounded">recycling</span> <div><strong>Recicláveis:</strong> até 300 litros (3 sacos grandes)</div></li>
+                        <li><span class="material-symbols-rounded">chair</span> <div><strong>Volumosos:</strong> móveis, sofás, colchão (até 2 volumes)</div></li>
+                    </ul>
+
+                    <div class="alerta-proibido">
+                        <div class="alerta-header">
+                            <span class="material-symbols-rounded">block</span>
+                            <h3>NÃO pode ser entregue:</h3>
+                        </div>
+                        <p>Lixo doméstico, animais mortos, resíduos hospitalares e contaminantes (pilhas, baterias, lâmpadas, tonner, celulares).</p>
+                        <p><em>O lixo doméstico (restos de comida, papel higiênico) deve ser bem fechado e colocado na porta apenas nos dias e horários do caminhão de coleta.</em></p>
+                    </div>
+                </div>
+            </section>
+
+           <!-- CONTEÚDO 3: Login e Cadastro -->
+            <section id="aba-login" class="conteudo-aba">
+                
+                <!-- TELA DE LOGIN (Visível por padrão) -->
+                <div class="form-login" id="tela-login">
+                    <h2>Acesse sua conta</h2>
+                    <p>Faça login para salvar seus ecopontos favoritos.</p>
+                    
+                    <form id="form-login">
+                        <label class="campo-label" for="login-email">E-mail</label>
+                        <input id="login-email" name="email" type="email" autocomplete="email" placeholder="Seu e-mail" class="input-form" maxlength="254" required>
+                        <label class="campo-label" for="login-senha">Senha</label>
+                        <input id="login-senha" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" class="input-form" maxlength="128" required>
+                        <p id="mensagem-login" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                        <button type="submit" class="btn-primario">Entrar</button>
+                    </form>
+                    
+                    <div class="links-form">
+                        <span class="link-indisponivel" aria-disabled="true">Recuperação de senha indisponível nesta versão.</span>
+                        <p class="texto-alternativo">Não tem uma conta? <button type="button" class="link-destaque" onclick="alternarFormulario('cadastro')">Cadastre-se</button></p>
+                    </div>
+                </div>
+
+                <!-- TELA DE CADASTRO (Oculta por padrão) -->
+                <div class="form-login" id="tela-cadastro" style="display: none;">
+                    <h2>Criar nova conta</h2>
+                    <p>Junte-se à comunidade de descarte consciente.</p>
+                    
+                    <form id="form-cadastro">
+                        <label class="campo-label" for="cadastro-nome">Nome completo</label>
+                        <input id="cadastro-nome" name="nome" type="text" autocomplete="name" placeholder="Seu nome completo" class="input-form" minlength="2" maxlength="150" required>
+                        <label class="campo-label" for="cadastro-email">E-mail</label>
+                        <input id="cadastro-email" name="email" type="email" autocomplete="email" placeholder="Seu e-mail" class="input-form" maxlength="254" required>
+                        <label class="campo-label" for="cadastro-senha">Senha</label>
+                        <input id="cadastro-senha" name="senha" type="password" autocomplete="new-password" placeholder="Crie uma senha (mínimo 8 caracteres)" class="input-form" minlength="8" maxlength="128" required>
+                        <p id="mensagem-cadastro" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                        <button type="submit" class="btn-primario">Criar Conta</button>
+                    </form>
+                    
+                    <div class="links-form">
+                        <p class="texto-alternativo">Já possui uma conta? <button type="button" class="link-destaque" onclick="alternarFormulario('login')">Faça login</button></p>
+                    </div>
+                </div>
+
+                <div class="account-shell" id="tela-conta" style="display: none;">
+                    <section class="account-hero">
+                        <div class="account-avatar" id="conta-avatar" aria-hidden="true">EC</div>
+                        <div class="account-identity">
+                            <p>Bem-vindo de volta</p>
+                            <h2 id="conta-nome">Sua conta</h2>
+                            <span id="conta-email"></span>
+                        </div>
+                        <span class="account-role" id="conta-tipo">COMUM</span>
+                    </section>
+
+                    <div class="account-stats" aria-label="Resumo da sua atividade">
+                        <button type="button" class="account-stat" data-account-view="favorites">
+                            <span class="material-symbols-rounded">favorite</span>
+                            <strong id="resumo-favoritos">0</strong>
+                            <span>Favoritos</span>
+                        </button>
+                        <button type="button" class="account-stat" data-account-view="reviews">
+                            <span class="material-symbols-rounded">star</span>
+                            <strong id="resumo-avaliacoes">0</strong>
+                            <span>Avaliações</span>
+                        </button>
+                    </div>
+
+                    <nav class="account-nav" aria-label="Navegação da conta">
+                        <button type="button" class="account-nav-btn ativo" data-account-view="overview" aria-pressed="true">
+                            <span class="material-symbols-rounded">dashboard</span> Resumo
+                        </button>
+                        <button type="button" class="account-nav-btn" data-account-view="profile" aria-pressed="false">
+                            <span class="material-symbols-rounded">person</span> Perfil
+                        </button>
+                        <button type="button" class="account-nav-btn" data-account-view="favorites" aria-pressed="false">
+                            <span class="material-symbols-rounded">favorite</span> Favoritos
+                        </button>
+                        <button type="button" class="account-nav-btn" data-account-view="reviews" aria-pressed="false">
+                            <span class="material-symbols-rounded">star</span> Avaliações
+                        </button>
+                        <button type="button" id="btn-admin-tab" class="account-nav-btn" data-account-view="admin" aria-pressed="false" hidden>
+                            <span class="material-symbols-rounded">admin_panel_settings</span> Administração
+                        </button>
+                        <button type="button" class="account-nav-btn" data-account-view="security" aria-pressed="false">
+                            <span class="material-symbols-rounded">shield</span> Segurança
+                        </button>
+                    </nav>
+
+                    <div class="account-content">
+                        <section class="account-view ativa" data-account-panel="overview">
+                            <div class="account-section-heading">
+                                <div>
+                                    <h3>Seu EcoMap</h3>
+                                    <p>Acompanhe seus locais salvos e sua participação.</p>
+                                </div>
+                            </div>
+                            <button type="button" class="account-action-card" data-open-account-view="profile">
+                                <span class="account-action-icon"><span class="material-symbols-rounded">manage_accounts</span></span>
+                                <span><strong>Meus dados</strong><small>Confira e atualize seu nome e telefone.</small></span>
+                                <span class="material-symbols-rounded">chevron_right</span>
+                            </button>
+                            <button type="button" class="account-action-card" data-open-account-view="favorites">
+                                <span class="account-action-icon"><span class="material-symbols-rounded">favorite</span></span>
+                                <span><strong>Meus ecopontos favoritos</strong><small>Acesse rapidamente os locais que salvou.</small></span>
+                                <span class="material-symbols-rounded">chevron_right</span>
+                            </button>
+                            <button type="button" class="account-action-card" data-open-account-view="reviews">
+                                <span class="account-action-icon"><span class="material-symbols-rounded">rate_review</span></span>
+                                <span><strong>Minhas avaliações</strong><small>Consulte suas notas e comentários.</small></span>
+                                <span class="material-symbols-rounded">chevron_right</span>
+                            </button>
+                            <p class="account-privacy-note"><span class="material-symbols-rounded">lock</span> Seus dados de conta são acessados somente com sua sessão autenticada.</p>
+                        </section>
+
+                        <section class="account-view" data-account-panel="profile" hidden>
+                            <div class="account-section-heading">
+                                <div><h3>Meus dados</h3><p>Mantenha suas informações atualizadas.</p></div>
+                            </div>
+                            <form id="perfil-form" class="account-form">
+                                <label class="campo-label" for="perfil-nome">Nome completo</label>
+                                <input id="perfil-nome" class="input-form" name="nome" type="text" minlength="2" maxlength="150" autocomplete="name" required>
+                                <label class="campo-label" for="perfil-email">E-mail de acesso</label>
+                                <input id="perfil-email" class="input-form" name="email" type="email" readonly aria-describedby="perfil-email-ajuda">
+                                <small id="perfil-email-ajuda" class="account-field-help">O e-mail não pode ser alterado nesta versão.</small>
+                                <label class="campo-label" for="perfil-telefone">Telefone (opcional)</label>
+                                <input id="perfil-telefone" class="input-form" name="telefone" type="tel" maxlength="30" autocomplete="tel" placeholder="(98) 99999-9999">
+                                <p id="mensagem-perfil" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                                <button type="submit" class="btn-primario">Salvar alterações</button>
+                            </form>
+                        </section>
+
+                        <section class="account-view" data-account-panel="favorites" hidden>
+                            <div class="account-section-heading">
+                                <div><h3>Meus favoritos</h3><p>Seus ecopontos salvos para encontrar depois.</p></div>
+                            </div>
+                            <div id="lista-favoritos" class="account-list" aria-live="polite" aria-busy="false">
+                                <p class="estado-avaliacoes">Carregando favoritos...</p>
+                            </div>
+                        </section>
+
+                        <section class="account-view" data-account-panel="reviews" hidden>
+                            <div class="account-section-heading">
+                                <div><h3>Minhas avaliações</h3><p>Notas e comentários enviados por você.</p></div>
+                            </div>
+                            <div id="lista-minhas-avaliacoes" class="account-list" aria-live="polite" aria-busy="false">
+                                <p class="estado-avaliacoes">Carregando avaliações...</p>
+                            </div>
+                        </section>
+
+                        <section class="account-view admin-view" data-account-panel="admin" hidden>
+                            <div class="account-section-heading">
+                                <div>
+                                    <h3>Painel administrativo</h3>
+                                    <p>Gerencie os dados e a participação da comunidade EcoMap.</p>
+                                </div>
+                            </div>
+
+                            <nav class="admin-subnav" aria-label="Seções administrativas">
+                                <button type="button" class="admin-subnav-btn ativo" data-admin-section="dashboard" aria-pressed="true">Visão geral</button>
+                                <button type="button" class="admin-subnav-btn" data-admin-section="ecopontos" aria-pressed="false">Ecopontos</button>
+                                <button type="button" class="admin-subnav-btn" data-admin-section="usuarios" aria-pressed="false">Usuários</button>
+                                <button type="button" class="admin-subnav-btn" data-admin-section="moderacao" aria-pressed="false">Moderação</button>
+                            </nav>
+
+                            <section class="admin-section" data-admin-section-panel="dashboard">
+                                <div class="admin-metrics admin-metrics-dashboard" aria-label="Indicadores gerais">
+                                    <article class="admin-metric"><span>Usuários</span><strong id="admin-dash-usuarios">0</strong></article>
+                                    <article class="admin-metric"><span>Usuários ativos</span><strong id="admin-dash-usuarios-ativos">0</strong></article>
+                                    <article class="admin-metric"><span>Ecopontos ativos</span><strong id="admin-dash-ecopontos">0</strong></article>
+                                    <article class="admin-metric"><span>Ecopontos inativos</span><strong id="admin-dash-ecopontos-inativos">0</strong></article>
+                                    <article class="admin-metric"><span>Avaliações pendentes</span><strong id="admin-dash-avaliacoes-pendentes">0</strong></article>
+                                    <article class="admin-metric"><span>Comentários pendentes</span><strong id="admin-dash-comentarios-pendentes">0</strong></article>
+                                </div>
+                                <div class="admin-dashboard-rating">
+                                    <span>Média das avaliações publicadas</span>
+                                    <strong id="admin-dash-media">0,00 / 5</strong>
+                                </div>
+                                <div class="admin-list-heading">
+                                    <h4>Atividades recentes</h4>
+                                    <button type="button" id="admin-btn-dashboard-atualizar" class="admin-text-button">Atualizar</button>
+                                </div>
+                                <div id="admin-atividades" class="account-list admin-activity-list" aria-live="polite" aria-busy="false">
+                                    <p class="estado-avaliacoes">Carregando atividades...</p>
+                                </div>
+                                <p id="admin-dashboard-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                            </section>
+
+                            <section class="admin-section" data-admin-section-panel="ecopontos" hidden>
+                                <div class="admin-metrics" aria-label="Resumo dos ecopontos">
+                                    <article class="admin-metric"><span>Total cadastrados</span><strong id="admin-total">0</strong></article>
+                                    <article class="admin-metric"><span>Ativos</span><strong id="admin-ativos">0</strong></article>
+                                    <article class="admin-metric"><span>Inativos</span><strong id="admin-inativos">0</strong></article>
+                                </div>
+
+                                <div class="admin-toolbar">
+                                    <label class="admin-search-label" for="admin-busca">Buscar ecoponto</label>
+                                    <input id="admin-busca" class="input-form" type="search" maxlength="100" placeholder="Nome ou endereço">
+                                    <div class="admin-toolbar-actions">
+                                        <button type="button" id="admin-btn-buscar" class="btn-secundario">Buscar</button>
+                                        <button type="button" id="admin-btn-atualizar" class="btn-secundario">Atualizar lista</button>
+                                    </div>
+                                </div>
+
+                                <section class="admin-form-card">
+                                    <div class="account-section-heading">
+                                        <div>
+                                            <h4 id="admin-form-title">Cadastrar ecoponto</h4>
+                                            <p>Preencha os dados e selecione os materiais aceitos.</p>
+                                        </div>
+                                    </div>
+                                    <form id="admin-ecoponto-form" class="account-form">
+                                        <label class="campo-label" for="admin-nome">Nome do ecoponto</label>
+                                        <input id="admin-nome" class="input-form" type="text" minlength="2" maxlength="180" required>
+                                        <label class="campo-label" for="admin-endereco">Endereço completo</label>
+                                        <input id="admin-endereco" class="input-form" type="text" minlength="2" maxlength="1000" required>
+                                        <div class="admin-coordinate-grid">
+                                            <div>
+                                                <label class="campo-label" for="admin-latitude">Latitude</label>
+                                                <input id="admin-latitude" class="input-form" type="number" min="-90" max="90" step="any" required>
+                                            </div>
+                                            <div>
+                                                <label class="campo-label" for="admin-longitude">Longitude</label>
+                                                <input id="admin-longitude" class="input-form" type="number" min="-180" max="180" step="any" required>
+                                            </div>
+                                        </div>
+                                        <label class="campo-label" for="admin-horario">Horário de funcionamento</label>
+                                        <input id="admin-horario" class="input-form" type="text" minlength="2" maxlength="160" placeholder="Segunda a sábado, 7h às 19h" required>
+                                        <label class="campo-label" for="admin-contato">Contato (opcional)</label>
+                                        <input id="admin-contato" class="input-form" type="text" maxlength="80" placeholder="Telefone ou informação de contato">
+                                        <fieldset class="admin-materials-fieldset">
+                                            <legend class="campo-label">Materiais aceitos</legend>
+                                            <div id="admin-materiais" class="admin-materials-grid">
+                                                <p class="estado-avaliacoes">Carregando materiais...</p>
+                                            </div>
+                                        </fieldset>
+                                        <p id="admin-form-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                                        <div class="admin-form-actions">
+                                            <button type="submit" id="admin-btn-salvar" class="btn-primario">Cadastrar ecoponto</button>
+                                            <button type="button" id="admin-btn-cancelar" class="btn-secundario" hidden>Cancelar edição</button>
+                                        </div>
+                                    </form>
+                                </section>
+
+                                <div class="admin-list-heading">
+                                    <h4>Ecopontos cadastrados</h4>
+                                    <span id="admin-list-status" class="admin-list-status" role="status" aria-live="polite"></span>
+                                </div>
+                                <div id="admin-lista-ecopontos" class="account-list admin-list" aria-live="polite" aria-busy="false">
+                                    <p class="estado-avaliacoes">Abra esta área para carregar os ecopontos.</p>
+                                </div>
+                                <p id="admin-message" class="mensagem-feedback account-message" role="status" aria-live="polite"></p>
+                            </section>
+
+                            <section class="admin-section" data-admin-section-panel="usuarios" hidden>
+                                <div class="admin-toolbar">
+                                    <label class="admin-search-label" for="admin-usuarios-busca">Buscar usuário</label>
+                                    <input id="admin-usuarios-busca" class="input-form" type="search" maxlength="100" placeholder="Nome ou e-mail">
+                                    <div class="admin-filter-grid">
+                                        <div>
+                                            <label class="admin-search-label" for="admin-usuarios-situacao">Situação</label>
+                                            <select id="admin-usuarios-situacao" class="input-form">
+                                                <option value="TODOS">Todas</option>
+                                                <option value="ATIVOS">Ativos</option>
+                                                <option value="INATIVOS">Inativos</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="admin-search-label" for="admin-usuarios-tipo">Perfil</label>
+                                            <select id="admin-usuarios-tipo" class="input-form">
+                                                <option value="TODOS">Todos</option>
+                                                <option value="COMUM">Comum</option>
+                                                <option value="ADMIN">Administrador</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="admin-toolbar-actions">
+                                        <button type="button" id="admin-usuarios-buscar" class="btn-secundario">Aplicar filtros</button>
+                                        <button type="button" id="admin-usuarios-atualizar" class="btn-secundario">Atualizar</button>
+                                    </div>
+                                </div>
+                                <div class="admin-list-heading">
+                                    <h4>Contas cadastradas</h4>
+                                    <span id="admin-usuarios-status" class="admin-list-status" role="status" aria-live="polite"></span>
+                                </div>
+                                <div id="admin-usuarios-lista" class="account-list" aria-live="polite" aria-busy="false">
+                                    <p class="estado-avaliacoes">Abra esta seção para carregar os usuários.</p>
+                                </div>
+                                <div class="admin-pagination">
+                                    <button type="button" id="admin-usuarios-anterior" class="btn-secundario" disabled>Anterior</button>
+                                    <span id="admin-usuarios-pagina">Página 1 de 1</span>
+                                    <button type="button" id="admin-usuarios-proxima" class="btn-secundario" disabled>Próxima</button>
+                                </div>
+                                <p id="admin-usuarios-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                            </section>
+
+                            <section class="admin-section" data-admin-section-panel="moderacao" hidden>
+                                <div class="admin-moderation-summary">
+                                    <div><span>Comentários pendentes</span><strong id="admin-mod-comentarios-pendentes">0</strong></div>
+                                    <div><span>Avaliações pendentes</span><strong id="admin-mod-avaliacoes-pendentes">0</strong></div>
+                                </div>
+                                <div class="admin-moderation-tabs">
+                                    <button type="button" class="admin-moderation-btn ativo" data-admin-moderation="comentarios" aria-pressed="true">Comentários</button>
+                                    <button type="button" class="admin-moderation-btn" data-admin-moderation="avaliacoes" aria-pressed="false">Avaliações</button>
+                                </div>
+                                <div class="admin-toolbar">
+                                    <label class="admin-search-label" for="admin-moderacao-status">Filtrar situação</label>
+                                    <select id="admin-moderacao-status" class="input-form">
+                                        <option value="PENDENTE">Pendentes</option>
+                                        <option value="APROVADO">Aprovados</option>
+                                        <option value="REJEITADO">Rejeitados</option>
+                                        <option value="TODOS">Todas as situações</option>
+                                    </select>
+                                    <div class="admin-toolbar-actions">
+                                        <button type="button" id="admin-moderacao-atualizar" class="btn-secundario">Atualizar fila</button>
+                                        <button type="button" id="admin-moderacao-excluir-todos" class="btn-secundario btn-excluir-todos-comentarios">Excluir todos os comentários</button>
+                                    </div>
+                                </div>
+                                <p id="admin-moderacao-aviso" class="admin-moderation-note">A exclusão em lote remove os textos dos comentários da área pública, mas preserva o histórico administrativo. As notas em estrelas não serão apagadas.</p>
+                                <div class="admin-list-heading">
+                                    <h4 id="admin-moderacao-titulo">Comentários para moderação</h4>
+                                    <span id="admin-moderacao-status-texto" class="admin-list-status" role="status" aria-live="polite"></span>
+                                </div>
+                                <div id="admin-moderacao-lista" class="account-list" aria-live="polite" aria-busy="false">
+                                    <p class="estado-avaliacoes">Abra esta seção para carregar a fila.</p>
+                                </div>
+                                <p id="admin-moderacao-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                            </section>
+                        </section>
+
+                        <section class="account-view" data-account-panel="security" hidden>
+                            <div class="account-section-heading">
+                                <div><h3>Segurança</h3><p>Altere sua senha para proteger sua conta.</p></div>
+                            </div>
+                            <form id="senha-form" class="account-form">
+                                <label class="campo-label" for="senha-atual">Senha atual</label>
+                                <input id="senha-atual" class="input-form" type="password" autocomplete="current-password" minlength="8" maxlength="128" required>
+                                <label class="campo-label" for="senha-nova">Nova senha</label>
+                                <input id="senha-nova" class="input-form" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+                                <label class="campo-label" for="senha-confirmacao">Confirme a nova senha</label>
+                                <input id="senha-confirmacao" class="input-form" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+                                <p id="mensagem-senha" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                                <button type="submit" class="btn-primario">Alterar senha</button>
+                            </form>
+                        </section>
+                    </div>
+
+                    <p id="mensagem-conta" class="mensagem-feedback account-message" role="status" aria-live="polite"></p>
+                    <button type="button" id="btn-sair" class="btn-sair-conta">
+                        <span class="material-symbols-rounded">logout</span> Sair da conta
+                    </button>
+                </div>
+            </section>
+        <!-- CONTEÚDO 4: Avaliações (Abre apenas ao clicar em um Ecoponto) -->
+            <section id="aba-avaliacoes" class="conteudo-aba">
+                <div class="header-avaliacoes">
+                    <button type="button" class="btn-voltar" aria-label="Voltar para o mapa" onclick="mudarAba('mapa')">
+                        <span class="material-symbols-rounded">arrow_back</span>
+                    </button>
+                    <h2 id="titulo-avaliacoes">Nome do Ecoponto</h2>
+                </div>
+                
+                <div class="lista-avaliacoes" id="container-comentarios" aria-label="Lista de avaliações" aria-live="polite" aria-busy="false">
+                    <!-- Os estados e as avaliações são renderizados pelo JavaScript. -->
+                </div>
+
+                <div class="form-avaliacao">
+                    <div id="avaliacao-visitante" class="avaliacao-login-gate" hidden>
+                        <span class="material-symbols-rounded" aria-hidden="true">rate_review</span>
+                        <h3>Quer avaliar este ecoponto?</h3>
+                        <p>Entre na sua conta para enviar uma nota e um comentário. Todas as avaliações passam por moderação antes da publicação.</p>
+                        <button type="button" id="btn-login-avaliacao" class="btn-primario">Entrar para avaliar</button>
+                    </div>
+
+                    <div id="avaliacao-autenticada" hidden>
+                        <h3>Deixe sua avaliação</h3>
+                        <div class="estrelas-input" id="seletor-estrelas" role="group" aria-label="Selecione uma nota de 1 a 5 estrelas">
+                            <button type="button" class="estrela" data-nota="1" aria-label="1 estrela" aria-pressed="false" onclick="selecionarEstrela(1)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
+                            <button type="button" class="estrela" data-nota="2" aria-label="2 estrelas" aria-pressed="false" onclick="selecionarEstrela(2)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
+                            <button type="button" class="estrela" data-nota="3" aria-label="3 estrelas" aria-pressed="false" onclick="selecionarEstrela(3)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
+                            <button type="button" class="estrela" data-nota="4" aria-label="4 estrelas" aria-pressed="false" onclick="selecionarEstrela(4)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
+                            <button type="button" class="estrela" data-nota="5" aria-label="5 estrelas" aria-pressed="false" onclick="selecionarEstrela(5)"><span class="material-symbols-rounded" aria-hidden="true">star</span></button>
+                        </div>
+                        <p id="mensagem-avaliacao" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                        <label class="campo-label" for="texto-avaliacao">Comentário (opcional)</label>
+                        <textarea id="texto-avaliacao" placeholder="Como foi o atendimento e a organização?" class="input-form area-texto" maxlength="2000"></textarea>
+                        <button type="button" class="btn-primario" id="btn-enviar-avaliacao">Enviar avaliação</button>
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Container de Renderização do Mapa -->
+        <div id="mapa"></div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script src="auth.js"></script>
+    <script src="account.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

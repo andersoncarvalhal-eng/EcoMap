@@ -1,0 +1,1590 @@
+/*
+ * EcoMap São Luís — acabamento profissional
+ * Camada final de layout, usabilidade e mapa. Mantém a fonte Inter.
+ */
+
+:root {
+    --em-verde: #245d48;
+    --em-verde-hover: #194936;
+    --em-verde-claro: #eaf1eb;
+    --em-verde-suave: #f4f7f3;
+    --em-papel: #fffefa;
+    --em-fundo: #f1f3ee;
+    --em-linha: #e3e8e1;
+    --em-texto: #26342d;
+    --em-texto-suave: #6e7971;
+    --em-sombra-painel: 0 14px 38px rgba(28, 43, 34, 0.16);
+    --em-raio-padrao: 10px;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+    font-family: "Inter", sans-serif;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid #245d48;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px rgba(36, 93, 72, 0.13);
+}
+
+/* Mapa: ocupa a tela inteira e usa a paleta cartográfica sem filtros artificiais. */
+.app-container,
+#mapa {
+    background: #e9eee8;
+}
+
+#mapa {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+#mapa .leaflet-tile-pane {
+    filter: saturate(0.84) contrast(0.99) brightness(1.015);
+}
+
+.leaflet-container {
+    background: #e9eee8;
+    color: #26342d;
+    font: 13px/1.45 "Inter", sans-serif;
+}
+
+/* Painel principal: largura e altura controladas, com apenas a área de conteúdo rolável. */
+.painel-flutuante {
+    top: 16px;
+    left: 16px;
+    width: min(420px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(218, 226, 216, 0.96);
+    border-radius: 15px;
+    background: rgba(255, 254, 250, 0.985);
+    box-shadow: var(--em-sombra-painel);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+#cabecalho-painel {
+    flex: 0 0 auto;
+    padding: 15px 19px 13px;
+    border-bottom: 1px solid var(--em-linha);
+    background: var(--em-papel);
+}
+
+.logo {
+    align-items: center;
+    gap: 12px;
+}
+
+.logo .icone-logo {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--em-verde-claro);
+    color: var(--em-verde);
+    font-size: 25px;
+}
+
+header h1 {
+    color: var(--em-verde);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+}
+
+header p {
+    margin-top: 3px;
+    color: var(--em-texto-suave);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+/* Abas com altura consistente e área de toque confortável. */
+.abas-nav {
+    flex: 0 0 auto;
+    gap: 4px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--em-linha);
+    background: var(--em-papel);
+}
+
+.aba-btn {
+    min-width: 0;
+    min-height: 47px;
+    padding: 0 5px;
+    border-bottom: 2px solid transparent;
+    color: #707b73;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+.aba-btn.ativo {
+    border-bottom-color: var(--em-verde);
+    color: var(--em-verde);
+}
+
+.aba-btn .material-symbols-rounded {
+    font-size: 18px;
+}
+
+.aba-btn:hover {
+    color: var(--em-verde);
+}
+
+/* Uma única região de rolagem evita painéis aninhados e espaços vazios. */
+.conteudo-aba {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--em-papel);
+    scrollbar-color: #cbd5cb transparent;
+    scrollbar-width: thin;
+}
+
+.conteudo-aba::-webkit-scrollbar {
+    width: 6px;
+}
+
+.conteudo-aba::-webkit-scrollbar-thumb {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #cbd5cb;
+    background-clip: padding-box;
+}
+
+.conteudo-aba::-webkit-scrollbar-thumb:hover {
+    background: #aebcaf;
+    background-clip: padding-box;
+}
+
+/* Explorar: filtros agrupados e alinhados à mesma coluna. */
+.filtros {
+    padding: 16px 19px 17px;
+}
+
+.filtros label {
+    display: block;
+    margin: 16px 0 7px;
+    color: #46534a;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.btn-secundario {
+    display: flex;
+    width: 100%;
+    min-height: 43px;
+    height: auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid #d8e0d7;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #35453b;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.btn-secundario:hover {
+    border-color: #a9bcae;
+    background: var(--em-verde-suave);
+    color: var(--em-verde);
+}
+
+.btn-secundario .material-symbols-rounded {
+    flex: 0 0 auto;
+    font-size: 18px;
+}
+
+.select-wrapper {
+    width: 100%;
+}
+
+.select-wrapper select,
+select {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 38px 0 12px;
+    border: 1px solid #d8e0d7;
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--em-texto);
+    font-size: 13px;
+    line-height: 1.2;
+}
+
+.select-wrapper::after {
+    right: 12px;
+    color: #66746a;
+    font-size: 19px;
+}
+
+.mensagem-feedback {
+    margin: 9px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.mensagem-feedback:empty {
+    display: none;
+    margin: 0;
+}
+
+/* Sobre: leitura confortável, sem títulos ou parágrafos soltos. */
+.info-texto {
+    padding: 18px 19px 20px;
+}
+
+.info-texto h2 {
+    margin: 0 0 9px;
+    color: var(--em-verde);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+}
+
+.info-texto h3 {
+    margin: 18px 0 6px;
+    color: #34443a;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.info-texto p {
+    margin: 0 0 9px;
+    color: #667168;
+    font-size: 12px;
+    line-height: 1.62;
+}
+
+.lista-regras {
+    margin: 8px 0 17px;
+}
+
+.lista-regras li {
+    min-height: 42px;
+    padding: 9px 1px;
+    border-bottom: 1px solid #edf0e9;
+    color: #68736a;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.lista-regras li .material-symbols-rounded {
+    flex: 0 0 22px;
+    font-size: 19px;
+}
+
+.alerta-proibido {
+    margin-top: 17px;
+    padding: 13px 14px;
+    border: 1px solid #ead8d2;
+    border-left: 3px solid #a85d4e;
+    border-radius: 8px;
+    background: #faf3f0;
+}
+
+.alerta-proibido h3 {
+    margin: 0;
+    font-size: 13px;
+}
+
+.alerta-proibido p {
+    margin: 7px 0 0;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+/* Login e cadastro: campos alinhados, rótulos claros e botões consistentes. */
+.form-login {
+    padding: 20px 19px 19px;
+    text-align: left;
+}
+
+.form-login h2 {
+    margin: 0 0 5px;
+    color: var(--em-texto);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.3;
+}
+
+.form-login > p {
+    margin: 0 0 17px;
+    color: var(--em-texto-suave);
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.campo-label,
+.admin-search-label {
+    display: block;
+    margin: 0 0 6px;
+    color: #46534a;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.input-form {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 43px;
+    margin: 0 0 12px;
+    padding: 0 12px;
+    border: 1px solid #d8e0d7;
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--em-texto);
+    font-size: 13px;
+    line-height: 1.3;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.input-form::placeholder {
+    color: #929c94;
+}
+
+.input-form:focus {
+    border-color: #73927d;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(36, 93, 72, 0.10);
+}
+
+.input-form[readonly] {
+    background: #f5f7f3;
+    color: #69766d;
+}
+
+.btn-primario {
+    display: inline-flex;
+    width: 100%;
+    min-height: 44px;
+    height: auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 10px 15px;
+    border: 1px solid var(--em-verde);
+    border-radius: 9px;
+    background: var(--em-verde);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.btn-primario:hover {
+    border-color: var(--em-verde-hover);
+    background: var(--em-verde-hover);
+}
+
+.btn-primario:active {
+    transform: translateY(1px);
+}
+
+.btn-primario:disabled,
+.btn-secundario:disabled {
+    cursor: wait;
+    opacity: 0.62;
+}
+
+.links-form {
+    margin-top: 15px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.link-indisponivel {
+    color: #7b857d;
+    font-size: 11px;
+}
+
+.texto-alternativo {
+    margin: 12px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--em-linha);
+    color: var(--em-texto-suave);
+    font-size: 12px;
+}
+
+.link-destaque {
+    color: var(--em-verde);
+    font-size: inherit;
+    font-weight: 700;
+}
+
+/* Conta: cabeçalho, indicadores e navegação em uma grade coerente. */
+.account-shell {
+    padding: 15px 18px 18px;
+    background: var(--em-papel);
+}
+
+.account-hero {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 11px;
+    padding: 13px;
+    border: 1px solid #dce5db;
+    border-radius: 10px;
+    background: #edf2eb;
+}
+
+.account-avatar {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--em-verde);
+    color: #ffffff;
+    font-size: 13px;
+}
+
+.account-identity {
+    min-width: 0;
+}
+
+.account-identity p {
+    margin: 0 0 3px;
+    color: #66766a;
+    font-size: 10px;
+    line-height: 1.3;
+}
+
+.account-identity h2 {
+    margin: 0 0 3px;
+    color: #2b3a30;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+}
+
+.account-identity span {
+    color: #69766c;
+    font-size: 10px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.account-role {
+    flex: 0 0 auto;
+    padding: 4px 7px;
+    border: 1px solid #c9d7c9;
+    border-radius: 6px;
+    color: var(--em-verde);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.account-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.account-stat {
+    min-width: 0;
+    padding: 10px 11px;
+    border: 1px solid var(--em-linha);
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+.account-stat:hover {
+    border-color: #c7d6c8;
+    background: #f8faf7;
+}
+
+.account-stat > .material-symbols-rounded {
+    font-size: 20px;
+}
+
+.account-stat strong {
+    font-size: 17px;
+    line-height: 1.15;
+}
+
+.account-stat span:last-child {
+    font-size: 10px;
+}
+
+.account-nav {
+    display: flex;
+    gap: 3px;
+    overflow-x: auto;
+    padding: 3px;
+    border: 1px solid var(--em-linha);
+    border-radius: 9px;
+    background: #f6f8f5;
+    scrollbar-width: thin;
+}
+
+.account-nav-btn {
+    min-height: 36px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.account-nav-btn .material-symbols-rounded {
+    font-size: 16px;
+}
+
+.account-nav-btn.ativo {
+    background: #ffffff;
+    color: var(--em-verde);
+    box-shadow: 0 1px 3px rgba(28, 43, 34, 0.10);
+}
+
+.account-content {
+    padding-top: 15px;
+}
+
+.account-section-heading {
+    margin-bottom: 12px;
+}
+
+.account-section-heading h3 {
+    margin: 0 0 4px;
+    color: #2e3b32;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+}
+
+.account-section-heading p {
+    margin: 0;
+    color: #778078;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.account-action-card {
+    min-height: 58px;
+    gap: 10px;
+    margin: 0;
+    padding: 10px 3px;
+    border: 0;
+    border-bottom: 1px solid #e9ece5;
+    border-radius: 0;
+    background: transparent;
+}
+
+.account-action-card:hover {
+    background: #f8faf7;
+}
+
+.account-action-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 8px;
+    background: var(--em-verde-claro);
+    color: var(--em-verde);
+}
+
+.account-action-card strong {
+    color: #35443a;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.account-action-card small {
+    color: #7a847c;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.account-privacy-note {
+    margin: 12px 1px 0;
+    color: #818a82;
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+.account-list {
+    gap: 8px;
+}
+
+.account-list-card {
+    padding: 12px;
+    border: 1px solid var(--em-linha);
+    border-radius: 9px;
+    background: #ffffff;
+    box-shadow: none;
+}
+
+.account-list-card h4 {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.account-list-card p {
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.account-chip {
+    border-radius: 5px;
+    font-size: 10px;
+}
+
+.account-card-actions {
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.account-card-actions button {
+    min-height: 36px;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.account-form .input-form {
+    margin-bottom: 11px;
+}
+
+.account-field-help {
+    display: block;
+    margin: -6px 0 10px;
+    color: #858e85;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.btn-sair-conta {
+    display: inline-flex;
+    width: 100%;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 12px;
+    border: 1px solid #eadbd6;
+    border-radius: 8px;
+    background: #fffdfb;
+    color: #8b574c;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.btn-sair-conta:hover {
+    border-color: #d8bdb4;
+    background: #faf3f0;
+}
+
+/* Administração: métricas, formulários e listas com o mesmo ritmo visual. */
+.admin-metrics,
+.admin-metrics-dashboard {
+    gap: 8px;
+}
+
+.admin-metric {
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid var(--em-linha);
+    border-top: 2px solid #8ca48e;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.admin-metric span {
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.admin-metric strong {
+    margin-top: 4px;
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.admin-toolbar,
+.admin-form-card {
+    margin: 12px 0;
+    padding: 13px;
+    border: 1px solid var(--em-linha);
+    border-radius: 9px;
+    background: #fbfcfa;
+}
+
+.admin-toolbar-actions {
+    gap: 7px;
+}
+
+.admin-toolbar-actions .btn-secundario,
+.admin-form-actions .btn-secundario {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 11px;
+}
+
+.admin-subnav {
+    gap: 5px;
+    margin-bottom: 12px;
+}
+
+.admin-subnav-btn,
+.admin-moderation-btn {
+    min-height: 36px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.admin-subnav-btn.ativo,
+.admin-moderation-btn.ativo {
+    border-color: #b9cbbb;
+    background: #edf3eb;
+    color: var(--em-verde);
+}
+
+.admin-search-label {
+    font-size: 11px;
+}
+
+.admin-list-heading {
+    gap: 8px;
+    margin: 14px 1px 8px;
+}
+
+.admin-list-heading h4 {
+    font-size: 13px;
+}
+
+.admin-list-status {
+    font-size: 10px;
+}
+
+.admin-moderation-summary {
+    gap: 8px;
+    margin: 8px 0 12px;
+}
+
+.admin-moderation-summary > div {
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.admin-moderation-summary span {
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.admin-moderation-summary strong {
+    font-size: 19px;
+}
+
+.admin-pagination {
+    gap: 7px;
+}
+
+.admin-pagination .btn-secundario {
+    min-height: 36px;
+    font-size: 10px;
+}
+
+.admin-pagination span {
+    font-size: 10px;
+}
+
+/* Pop-ups: conteúdo compacto, legível e com ações em largura total. */
+.leaflet-popup-content-wrapper {
+    border: 1px solid #e0e7df;
+    border-radius: 12px;
+    background: #fffefa;
+    box-shadow: 0 12px 32px rgba(28, 43, 34, 0.18);
+}
+
+.leaflet-popup-tip {
+    background: #fffefa;
+}
+
+.leaflet-popup-content {
+    width: 250px !important;
+    max-width: calc(100vw - 76px);
+    margin: 15px !important;
+    font: 12px/1.45 "Inter", sans-serif;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+    top: 7px;
+    right: 7px;
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+    border-radius: 7px;
+    color: #78837b;
+    font-size: 19px;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+    background: #f1f5f0;
+    color: var(--em-verde);
+}
+
+.popup-moderno h3 {
+    margin: 0 24px 11px 0;
+    color: #2c3b31;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.popup-moderno .info-linha {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 0 8px;
+    color: #68746b;
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.popup-moderno .info-linha .material-symbols-rounded {
+    flex: 0 0 17px;
+    margin-top: 1px;
+    color: var(--em-verde);
+    font-size: 17px;
+}
+
+.popup-moderno .botoes-popup {
+    display: grid;
+    gap: 7px;
+    margin-top: 13px;
+}
+
+.popup-moderno .btn-rota,
+.popup-moderno .btn-secundario {
+    display: flex;
+    width: 100%;
+    min-height: 40px;
+    height: auto !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 0;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.popup-moderno .btn-rota {
+    background: var(--em-verde);
+    color: #ffffff !important;
+}
+
+.popup-moderno .btn-rota:hover {
+    background: var(--em-verde-hover);
+}
+
+.popup-moderno .btn-rota .material-symbols-rounded {
+    color: #ffffff !important;
+    font-size: 17px;
+}
+
+/* Marcadores próprios do EcoMap: pino verde com símbolo de reciclagem. */
+.ecomap-marker-icon {
+    border: 0 !important;
+    background: transparent !important;
+}
+
+.ecomap-marker {
+    position: relative;
+    display: block;
+    width: 44px;
+    height: 52px;
+    filter: drop-shadow(0 3px 4px rgba(23, 55, 39, 0.24));
+    transform: translateY(0);
+    transition: transform 150ms ease, filter 150ms ease;
+}
+
+.ecomap-marker svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 44px;
+    height: 52px;
+    overflow: visible;
+}
+
+.ecomap-marker svg path {
+    fill: #245d48;
+    stroke: #ffffff;
+    stroke-width: 2.5;
+    transition: fill 150ms ease;
+}
+
+.ecomap-marker-symbol {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    display: block;
+    color: #ffffff;
+    font-family: "Segoe UI Symbol", "Arial Unicode MS", Arial, sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    text-shadow: 0 1px 1px rgba(16, 49, 34, 0.16);
+}
+
+.ecomap-marker-icon:hover .ecomap-marker {
+    filter: drop-shadow(0 5px 6px rgba(23, 55, 39, 0.28));
+    transform: translateY(-2px);
+}
+
+.ecomap-marker-icon.ecomap-marker-aberto .ecomap-marker svg path {
+    fill: #174936;
+}
+
+/* Controles do mapa: discretos, com contraste e alvos de toque adequados. */
+.leaflet-top.leaflet-right {
+    top: 14px;
+    right: 14px;
+}
+
+.leaflet-control-zoom {
+    overflow: hidden;
+    border: 1px solid rgba(216, 224, 215, 0.95) !important;
+    border-radius: 10px;
+    background: #fffefa;
+    box-shadow: 0 3px 12px rgba(28, 43, 34, 0.12);
+}
+
+.leaflet-control-zoom a,
+.leaflet-control-zoom a:hover {
+    width: 36px;
+    height: 36px;
+    border: 0 !important;
+    background: #fffefa;
+    color: #354b3d;
+    font-size: 19px;
+    line-height: 36px;
+}
+
+.leaflet-control-zoom a:hover {
+    background: #edf3eb;
+    color: var(--em-verde);
+}
+
+.leaflet-control-zoom-in {
+    border-bottom: 1px solid var(--em-linha) !important;
+}
+
+.leaflet-control-scale-line {
+    border: 1px solid #77877a;
+    border-top: 0;
+    background: rgba(255, 254, 250, 0.86);
+    color: #526156;
+    font-size: 9px;
+}
+
+.leaflet-control-attribution {
+    padding: 3px 6px;
+    border-top-left-radius: 6px;
+    background: rgba(255, 254, 250, 0.88);
+    color: #647168;
+    font-size: 9px;
+}
+
+.leaflet-control-attribution a {
+    color: #3e6650;
+}
+
+/* Tablets e notebooks compactos: preserva área útil do mapa sem apertar o painel. */
+@media (min-width: 601px) and (max-width: 900px) {
+    .painel-flutuante {
+        top: 14px;
+        left: 14px;
+        width: min(380px, calc(100vw - 28px));
+        max-height: calc(100dvh - 28px);
+    }
+
+    #cabecalho-painel {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .abas-nav {
+        padding-right: 9px;
+        padding-left: 9px;
+    }
+
+    .filtros,
+    .form-login,
+    .info-texto {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+}
+
+/* Celular: gaveta inferior compacta e mapa livre na área restante. */
+@media (max-width: 600px) {
+    .painel-flutuante {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-height: min(90dvh, 760px);
+        border-right: 0;
+        border-bottom: 0;
+        border-left: 0;
+        border-radius: 19px 19px 0 0;
+        box-shadow: 0 -8px 28px rgba(28, 43, 34, 0.15);
+    }
+
+    #cabecalho-painel {
+        padding: 4px 17px 11px;
+    }
+
+    .mobile-handle {
+        width: 48px;
+        height: 25px;
+        margin: 0 auto 2px;
+    }
+
+    .mobile-handle::before {
+        top: 9px;
+        left: 8px;
+        width: 32px;
+        height: 4px;
+        background: #b7c1b6;
+    }
+
+    .logo {
+        gap: 10px;
+    }
+
+    .logo .icone-logo {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        font-size: 23px;
+    }
+
+    header h1 {
+        font-size: 17px;
+    }
+
+    header p {
+        font-size: 11px;
+    }
+
+    .abas-nav {
+        padding: 0 9px;
+    }
+
+    .aba-btn {
+        min-height: 44px;
+        gap: 5px;
+        font-size: 11px;
+    }
+
+    .aba-btn .material-symbols-rounded {
+        font-size: 17px;
+    }
+
+    .conteudo-aba {
+        max-height: calc(90dvh - 125px);
+    }
+
+    .filtros {
+        padding: 13px 16px 15px;
+    }
+
+    .form-login,
+    .info-texto {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .account-shell {
+        padding: 13px 15px calc(15px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .account-hero {
+        padding: 11px;
+    }
+
+    .account-nav {
+        gap: 2px;
+    }
+
+    .account-nav-btn {
+        padding-right: 7px;
+        padding-left: 7px;
+        font-size: 10px;
+    }
+
+    .leaflet-top.leaflet-right {
+        top: 12px;
+        right: 12px;
+    }
+
+    .leaflet-control-zoom a,
+    .leaflet-control-zoom a:hover {
+        width: 34px;
+        height: 34px;
+        line-height: 34px;
+    }
+
+    .leaflet-popup-content {
+        width: 228px !important;
+        max-width: calc(100vw - 68px);
+    }
+
+    .leaflet-control-attribution {
+        font-size: 8px;
+    }
+}
+
+@media (max-width: 380px) {
+    .painel-flutuante {
+        max-height: 92dvh;
+    }
+
+    .account-shell {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .account-role {
+        padding: 3px 5px;
+        font-size: 8px;
+    }
+
+    .account-nav-btn {
+        gap: 4px;
+        padding-right: 5px;
+        padding-left: 5px;
+        font-size: 9px;
+    }
+
+    .admin-metrics,
+    .admin-metrics-dashboard {
+        gap: 5px;
+    }
+
+    .admin-metric {
+        padding: 9px 7px;
+    }
+
+    .admin-metric span {
+        font-size: 9px;
+    }
+
+    .admin-coordinate-grid,
+    .admin-materials-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ecomap-marker,
+    .painel-flutuante,
+    .btn-primario,
+    .btn-secundario {
+        transition: none !important;
+    }
+}
+
+
+/* ==========================================================================
+   ACESSIBILIDADE, CORES DOS ECOPONTOS E ALINHAMENTO FINAL
+   ========================================================================== */
+
+[hidden] {
+    display: none !important;
+}
+
+/* Legenda compacta: cada cor corresponde a uma categoria de resíduo. */
+.legenda-mapa {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--em-linha);
+    border-radius: 9px;
+    background: #fbfcfa;
+    text-align: center;
+}
+
+.legenda-mapa summary {
+    display: flex;
+    min-height: 25px;
+    align-items: center;
+    justify-content: center;
+    color: #526157;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    list-style: none;
+    text-align: center;
+}
+
+.legenda-mapa summary::-webkit-details-marker {
+    display: none;
+}
+
+.legenda-mapa summary::after {
+    margin-left: 7px;
+    color: var(--em-verde);
+    content: "+";
+    font-size: 16px;
+    line-height: 1;
+}
+
+.legenda-mapa[open] summary::after {
+    content: "−";
+}
+
+.legenda-mapa-itens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+    margin-top: 11px;
+    text-align: left;
+}
+
+.legenda-mapa-itens span {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 7px;
+    color: #5e6b61;
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.legenda-mapa-itens i {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    border: 1px solid rgba(36, 52, 43, 0.10);
+    border-radius: 50%;
+    background: var(--cor-legenda);
+    box-shadow: 0 1px 2px rgba(28, 43, 34, 0.16);
+}
+
+.legenda-mapa > p {
+    margin: 10px 0 0;
+    color: #7a857c;
+    font-size: 9px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+/* Mensagens da localização ficam junto ao botão, sem alertas intrusivos. */
+.estado-localizacao {
+    margin: 8px 0 0;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.estado-localizacao.sucesso {
+    border-color: #d4e7d9;
+    background: #eff7f0;
+    color: #286747;
+}
+
+.estado-localizacao.aviso {
+    border-color: #eadfbd;
+    background: #fbf6e9;
+    color: #80601f;
+}
+
+.estado-localizacao.erro {
+    border-color: #efd9d5;
+    background: #fbf1ef;
+    color: #984c42;
+}
+
+/* Marcadores multicoloridos, escolhidos pelo material aceito no ecoponto. */
+.ecomap-marker svg path {
+    fill: var(--cor-marcador, #245d48);
+}
+
+.ecomap-marker-symbol {
+    top: 10px;
+    display: grid;
+    width: 23px;
+    height: 23px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-family: "Segoe UI Symbol", "Segoe UI Emoji", "Arial Unicode MS", sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(16, 49, 34, 0.22);
+}
+
+.ecomap-marker-icon.ecomap-marker-aberto .ecomap-marker svg path {
+    filter: brightness(0.86);
+}
+
+/* Avaliações: cabeçalho, nota, comentários e formulário centralizados. */
+#aba-avaliacoes .header-avaliacoes {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: 42px;
+    padding-left: 42px;
+    text-align: center;
+}
+
+#aba-avaliacoes .header-avaliacoes h2 {
+    flex: 1 1 auto;
+    margin: 0;
+    text-align: center;
+}
+
+#aba-avaliacoes .header-avaliacoes .btn-voltar {
+    position: absolute;
+    left: 12px;
+}
+
+#aba-avaliacoes .lista-avaliacoes,
+#aba-avaliacoes .comentario-card,
+#aba-avaliacoes .form-avaliacao,
+#aba-avaliacoes .avaliacao-login-gate {
+    text-align: center;
+}
+
+#aba-avaliacoes .comentario-header {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+#aba-avaliacoes .estrelas-exibicao,
+#aba-avaliacoes .estrelas-input {
+    justify-content: center;
+}
+
+#aba-avaliacoes .comentario-texto,
+#aba-avaliacoes .form-avaliacao h3,
+#aba-avaliacoes .form-avaliacao .campo-label,
+#aba-avaliacoes .form-avaliacao .mensagem-feedback,
+#aba-avaliacoes .estado-avaliacoes {
+    text-align: center;
+}
+
+#aba-avaliacoes .area-texto {
+    text-align: center;
+}
+
+#aba-avaliacoes .avaliacao-login-gate {
+    max-width: 390px;
+    margin: 0 auto;
+}
+
+#aba-avaliacoes .avaliacao-login-gate > .material-symbols-rounded {
+    display: inline-grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: var(--em-verde-claro);
+    color: var(--em-verde);
+    font-size: 23px;
+}
+
+#aba-avaliacoes .avaliacao-login-gate h3 {
+    margin: 0 0 7px;
+    color: var(--em-texto);
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+}
+
+#aba-avaliacoes .avaliacao-login-gate p {
+    margin: 0 0 14px;
+    color: var(--em-texto-suave);
+    font-size: 12px;
+    line-height: 1.55;
+    text-align: center;
+}
+
+/* Administração e conta: títulos, indicadores e ações alinhados ao centro. */
+.account-section-heading,
+.account-section-heading > div,
+.admin-list-heading,
+.admin-list-heading h4,
+.admin-metric,
+.admin-dashboard-rating,
+.admin-moderation-summary > div,
+.admin-moderation-tabs {
+    text-align: center;
+}
+
+.admin-list-heading {
+    justify-content: center;
+}
+
+.admin-list-card,
+.moderation-card {
+    text-align: center;
+}
+
+.admin-list-card h4,
+.admin-list-card p,
+.admin-list-card .admin-moderation-content,
+.admin-list-card .admin-point-address,
+.admin-list-card .admin-point-coordinates,
+.admin-list-card .admin-rating-stars {
+    text-align: center;
+}
+
+.admin-list-card .account-list-meta,
+.admin-list-card .account-card-actions,
+.admin-toolbar-actions,
+.admin-form-actions {
+    justify-content: center;
+}
+
+.admin-view .admin-search-label,
+.admin-view .campo-label {
+    text-align: center;
+}
+
+.admin-view .input-form {
+    text-align: center;
+}
+
+.mensagem-feedback,
+.estado-avaliacoes {
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .legenda-mapa-itens {
+        gap: 7px 8px;
+    }
+
+    .legenda-mapa-itens span {
+        font-size: 9px;
+    }
+
+    #aba-avaliacoes .header-avaliacoes {
+        padding-right: 36px;
+        padding-left: 36px;
+    }
+}
+
+
+/* Alinhamento consistente dos filtros e dos detalhes dos ecopontos. */
+.filtros > label {
+    text-align: center;
+}
+
+.select-wrapper select {
+    text-align: center;
+    text-align-last: center;
+}
+
+.popup-moderno {
+    text-align: center;
+}
+
+.popup-moderno h3 {
+    margin-right: 0;
+    text-align: center;
+}
+
+.popup-moderno .info-linha {
+    justify-content: center;
+    text-align: center;
+}
+
+.info-texto h2,
+.info-texto h3 {
+    text-align: center;
+}
+
+
+
+/* Ação em lote da moderação: visual de risco claro, sem competir com atualizar. */
+.btn-excluir-todos-comentarios {
+    border-color: #e7c8c4 !important;
+    background: #fff8f7 !important;
+    color: #9c443b !important;
+}
+
+.btn-excluir-todos-comentarios:hover:not(:disabled) {
+    border-color: #d9aaa4 !important;
+    background: #fbecea !important;
+}
+
+.btn-excluir-todos-comentarios:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.admin-moderation-note {
+    max-width: 680px;
+    margin: 10px auto 14px;
+    color: #78837b;
+    font-size: 11px;
+    line-height: 1.55;
+    text-align: center;
+}
+
