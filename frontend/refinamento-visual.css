@@ -830,6 +830,10 @@ select,
 /* Ajustes para telas menores */
 @media (max-width: 600px) {
     .painel-flutuante {
+        position: fixed;
+        top: auto;
+        right: 0;
+        bottom: 0;
         left: 0;
         width: 100%;
         max-height: 92dvh;
