@@ -5,7 +5,7 @@ const email = typeof process.argv[2] === "string"
   ? process.argv[2].trim().toLowerCase()
   : "";
 
-const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function promoteAdministrator() {
   if (!pool) {
