@@ -43,6 +43,8 @@ test("GET /api/v1/ecopontos/:id/avaliacoes lista avaliações públicas", async 
       assert.deepEqual(values, [ECO_ID]);
       if (sql.includes("SELECT id FROM ecopontos")) return { rows: [{ id: ECO_ID }], rowCount: 1 };
       assert.match(sql, /FROM avaliacoes_ecoponto a/);
+      assert.match(sql, /a\.status = 'APROVADO'/);
+      assert.match(sql, /AND status = 'APROVADO' AND ativo = TRUE/);
       return { rows: [{ id: "review-1", nota: 5, autor: "Ana", texto: "Muito bom" }], rowCount: 1 };
     }
   };
