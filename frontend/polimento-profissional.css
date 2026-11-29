@@ -1560,3 +1560,31 @@ select {
     text-align: center;
 }
 
+
+
+/* Ação em lote da moderação: visual de risco claro, sem competir com atualizar. */
+.btn-excluir-todos-comentarios {
+    border-color: #e7c8c4 !important;
+    background: #fff8f7 !important;
+    color: #9c443b !important;
+}
+
+.btn-excluir-todos-comentarios:hover:not(:disabled) {
+    border-color: #d9aaa4 !important;
+    background: #fbecea !important;
+}
+
+.btn-excluir-todos-comentarios:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.admin-moderation-note {
+    max-width: 680px;
+    margin: 10px auto 14px;
+    color: #78837b;
+    font-size: 11px;
+    line-height: 1.55;
+    text-align: center;
+}
+
