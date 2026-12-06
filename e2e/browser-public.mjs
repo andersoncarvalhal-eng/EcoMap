@@ -44,6 +44,7 @@ const visible = locator => expect(locator).toBeVisible(wait);
 const contains = (locator, content) => expect(locator).toContainText(content, wait);
 
 async function shot(page, file) {
+    await settledMap(page);
     await page.screenshot({ path: fileURLToPath(new URL(file, evidence)),
         animations: 'disabled', mask: [page.locator('input[type=password], input[autocomplete$=password]')],
         maskColor: '#202833' });

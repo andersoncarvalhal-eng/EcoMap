@@ -51,8 +51,29 @@ const responseFor = (page, path, method = 'GET') => page.waitForResponse(respons
     response.url().startsWith(api + path) && response.request().method() === method);
 const reload = page => page.reload({ waitUntil: 'domcontentloaded' });
 
+async function settledMap(page) {
+    await page.waitForFunction(() => {
+        const map = document.querySelector('#mapa');
+        const bounds = map.getBoundingClientRect();
+        const loaded = [...map.querySelectorAll('.leaflet-tile-loaded')]
+            .filter(tile => tile.naturalWidth && Number(getComputedStyle(tile).opacity) >= 0.99)
+            .map(tile => tile.getBoundingClientRect());
+        // Check coverage across the viewport, not just whether one tile loaded.
+        for (let x = bounds.left + 2; x < bounds.right; x += 64) {
+            for (let y = bounds.top + 2; y < bounds.bottom; y += 64) {
+                if (!loaded.some(tile => x >= tile.left && x < tile.right && y >= tile.top && y < tile.bottom)) {
+                    return false;
+                }
+            }
+        }
+        return loaded.length > 0 && !map.querySelector('.leaflet-pan-anim, .leaflet-zoom-anim') &&
+            !map.matches('.leaflet-pan-anim, .leaflet-zoom-anim');
+    }, undefined, { timeout: 30000 });
+}
+
 async function shot(page, file, focus) {
     await focus?.scrollIntoViewIfNeeded();
+    await settledMap(page);
     await page.screenshot({
         path: fileURLToPath(new URL(file + '.png', evidence)), animations: 'disabled',
         mask: [page.getByText(ADMIN_EMAIL, { exact: true }), page.locator('input[type=password], #login-email')],
