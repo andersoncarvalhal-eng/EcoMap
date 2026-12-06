@@ -100,7 +100,7 @@
         container.replaceChildren();
 
         if (!items.length) {
-            emptyState(container, "Você ainda não salvou nenhum ecoponto. Explore o mapa e toque em Salvar favorito para guardar um local.");
+            emptyState(container, "Nenhum ecoponto salvo.");
             return;
         }
 
@@ -161,7 +161,7 @@
         container.replaceChildren();
 
         if (!items.length) {
-            emptyState(container, "Você ainda não enviou avaliações. Abra um ecoponto no mapa para deixar sua nota e seu comentário.");
+            emptyState(container, "Nenhuma avaliação.");
             return;
         }
 

@@ -383,7 +383,7 @@ try {
     });
     await step('20-favoritos-vazios', 'RF14 — remover favorito e exibir estado vazio', async () => {
         await page.locator('#lista-favoritos').getByRole('button', { name: 'Remover', exact: true }).click();
-        await contains(page.locator('#lista-favoritos'), /ainda não salvou/i);
+        await contains(page.locator('#lista-favoritos'), 'Nenhum ecoponto salvo.');
     });
     await step('09-envio-avaliacao', 'RF13 — rejeitar ausência de nota e enviar avaliação', async () => {
         await tab(page, 'mapa');
