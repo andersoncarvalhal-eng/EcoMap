@@ -151,7 +151,9 @@ try {
         expect(points.length).toBeGreaterThan(0);
         await visible(page.locator(".aba-btn[onclick=\"mudarAba('noticias')\"]"));
         await settledMap(page);
-        return points.length + ' marcadores, aba Notícias presente e cobertura de tiles conferida antes da captura.';
+        await expect(page.getByText('Consultar lista de ecopontos', { exact: true })).toHaveCount(0);
+        await expect(page.locator('#lista-ecopontos article:visible')).toHaveCount(0);
+        return points.length + ' marcadores; mapa carregado sem controle de lista nem cartões públicos visíveis.';
     });
     await axe(page, 'mapa desktop');
     await step('02-filtro', 'RF10 — filtro por material', async () => {
@@ -174,7 +176,7 @@ try {
         const nearest = [...points].sort((a, b) => distance(a) - distance(b))[0];
         await page.locator('#btn-localizacao').click();
         await contains(feedback(page, 'estado-localizacao', 'sucesso'), nearest.nome);
-        await expect(page.locator('#lista-ecopontos .ecoponto-proximo h3')).toHaveText(nearest.nome, wait);
+        await expect(title(page)).toHaveText(nearest.nome, wait);
     });
     const denied = await open({}, async page => {
         const cdp = await page.context().newCDPSession(page);
@@ -198,7 +200,7 @@ try {
         await contains(unavailableMap.locator('#estado-mapa'), /mapa/i);
         await visible(unavailableMap.locator('#lista-ecopontos article').first());
         await expect(unavailableMap.locator('#lista-ecopontos article')).toHaveCount(points.length, wait);
-        return 'Falha induzida no script da Leaflet; a lista permaneceu alimentada pela API real.';
+        return 'Falha induzida no script da Leaflet; a lista apareceu automaticamente, com os ecopontos da API real.';
     });
     await unavailableMap.context().close();
 

@@ -98,14 +98,17 @@ let marcadores = [];
 let marcadorUsuario = null;
 let circuloPrecisaoUsuario = null;
 
-const listaEcopontos = document.getElementById("consulta-ecopontos");
+const listaEcopontos = document.getElementById("lista-ecopontos");
 const estadoMapa = document.getElementById("estado-mapa");
 const botaoRecarregarEcopontos = document.getElementById("recarregar-ecopontos");
 let mapa = null;
 
 function oferecerListaEcopontos(mensagem) {
-    if (!estadoMapa.textContent) listaEcopontos.open = true;
     estadoMapa.textContent = mensagem;
+    if (listaEcopontos.hidden) {
+        listaEcopontos.hidden = false;
+        renderizarListaEcopontos();
+    }
 }
 
 try {
@@ -134,6 +137,8 @@ try {
             const imagens = camada.getContainer()?.querySelectorAll("img");
             if (imagens?.length && Array.from(imagens).every(img => img.naturalWidth > 0)) {
                 estadoMapa.textContent = "";
+                listaEcopontos.hidden = true;
+                listaEcopontos.replaceChildren();
             }
         });
         camada.addTo(mapa);
@@ -271,9 +276,8 @@ function atualizarBotaoFavorito(botao, ponto) {
 }
 
 function renderizarListaEcopontos() {
-    const lista = document.getElementById("lista-ecopontos");
-    lista.replaceChildren(...ecopontos.map((ponto, index) => criarConteudoPopup(ponto, index, true)));
-    if (!ecopontos.length) lista.textContent = "Nenhum ecoponto disponível na lista.";
+    if (listaEcopontos.hidden) return;
+    listaEcopontos.replaceChildren(...ecopontos.map((ponto, index) => criarConteudoPopup(ponto, index, true)));
 }
 
 async function carregarEcopontos(filtro = "todos") {
@@ -522,13 +526,13 @@ async function consultarPermissaoGeolocalizacao() {
 
 function mensagemErroGeolocalizacao(erro) {
     if (erro?.code === 1) {
-        return "O acesso à localização foi negado. Permita a localização nas configurações do site ou consulte a lista de ecopontos.";
+        return "O acesso à localização foi negado. Permita a localização nas configurações do site ou consulte os ecopontos sem usar sua posição.";
     }
     if (erro?.code === 2) {
-        return "O dispositivo não conseguiu determinar sua posição. Confira se a localização está ativada ou consulte a lista.";
+        return "O dispositivo não conseguiu determinar sua posição. Confira se a localização está ativada.";
     }
     if (erro?.code === 3) {
-        return "A localização demorou mais que o esperado. Tente novamente ou consulte a lista.";
+        return "A localização demorou mais que o esperado. Tente novamente.";
     }
     return "Não foi possível obter sua localização. Confira as permissões do navegador, o HTTPS e os serviços de localização do dispositivo.";
 }
@@ -563,7 +567,7 @@ elementosPainel.btnLocalizacao.addEventListener("click", async function() {
     try {
         if (politicaBloqueiaGeolocalizacao()) {
             definirEstadoLocalizacao(
-                "A localização não está disponível nesta página. Consulte os ecopontos pela lista.",
+                "A localização não está disponível nesta página. Você pode consultar os ecopontos sem usar sua posição.",
                 "erro"
             );
             restaurarBotaoLocalizacao(botao, htmlOriginal);
@@ -572,7 +576,6 @@ elementosPainel.btnLocalizacao.addEventListener("click", async function() {
 
         const estadoPermissao = await consultarPermissaoGeolocalizacao();
         if (estadoPermissao === "denied") {
-            listaEcopontos.open = true;
             definirEstadoLocalizacao(
                 "O Chrome ou Edge está com a localização bloqueada para este site. Clique no ícone ao lado do endereço, abra Configurações do site, mude Localização para Permitir e recarregue o EcoMap.",
                 "erro"
@@ -604,10 +607,9 @@ elementosPainel.btnLocalizacao.addEventListener("click", async function() {
                 } catch (erro) {
                     oferecerListaEcopontos("Não foi possível atualizar o mapa. Consulte a lista.");
                 }
-                if (ponto) {
+                if (ponto && !listaEcopontos.hidden) {
                     document.querySelector(".ecoponto-proximo")?.classList.remove("ecoponto-proximo");
                     document.getElementById("consulta-ecoponto-" + ecopontos.indexOf(ponto))?.classList.add("ecoponto-proximo");
-                    listaEcopontos.open = true;
                 }
 
                 const precisaoTexto = Number.isFinite(precisao) && precisao > 0
@@ -627,7 +629,6 @@ elementosPainel.btnLocalizacao.addEventListener("click", async function() {
                     code: erro?.code,
                     message: erro?.message
                 });
-                listaEcopontos.open = true;
                 definirEstadoLocalizacao(mensagemErroGeolocalizacao(erro), "erro");
                 restaurarBotaoLocalizacao(botao, htmlOriginal);
             },
@@ -992,7 +993,6 @@ window.EcoMapMap = {
             ponto.marcador.openPopup();
             ponto.marcador.getPopup().getElement()?.querySelector("a.btn-rota")?.focus();
         } else {
-            listaEcopontos.open = true;
             document.getElementById("consulta-ecoponto-" + ecopontos.indexOf(ponto))?.focus();
         }
     }

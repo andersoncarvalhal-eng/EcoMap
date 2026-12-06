@@ -123,8 +123,8 @@ async function publicPoint(visitor, name, present = true) {
     await reload(visitor);
     expect((await response).status()).toBe(200);
     await expect(id(visitor, 'estado-ecopontos')).toBeHidden();
-    await expect(id(visitor, 'lista-ecopontos').getByRole('heading', { name, exact: true, includeHidden: true }))
-        .toHaveCount(present ? 1 : 0);
+    await expect(visitor.locator('.leaflet-marker-icon').first()).toBeAttached();
+    await expect(visitor.getByRole('button', { name, exact: true })).toHaveCount(present ? 1 : 0);
 }
 
 async function adminSuite(page, visitor) {
@@ -195,7 +195,7 @@ async function adminSuite(page, visitor) {
         await id(page, 'admin-btn-salvar').click();
         await expect(points(edited)).toBeVisible();
         await publicPoint(visitor, edited);
-        await expect(id(visitor, 'lista-ecopontos').getByRole('heading', { name: point, exact: true, includeHidden: true })).toHaveCount(0);
+        await expect(visitor.getByRole('button', { name: point, exact: true })).toHaveCount(0);
     }, '24-edicao-ecoponto');
 
     await check('RF03 — cancelar, inativar e reativar com reflexo público', async () => {
@@ -233,8 +233,9 @@ async function adminSuite(page, visitor) {
 
     async function publicReview(text, noteVisible = true) {
         await publicPoint(visitor, edited);
-        const pointCard = id(visitor, 'lista-ecopontos').locator('.popup-moderno').filter({ hasText: edited });
-        await visitor.locator('#lista-ecopontos').locator('xpath=ancestor::details').evaluate(details => { details.open = true; });
+        await visitor.getByRole('button', { name: edited, exact: true }).press('Enter');
+        const pointCard = visitor.locator('.leaflet-popup .popup-moderno');
+        await expect(pointCard.getByRole('heading')).toHaveText(edited);
         const response = responseFor(visitor, '/ecopontos/' + pointId + '/avaliacoes');
         await pointCard.getByRole('button', { name: /Ver avalia/i }).click();
         const result = await response;

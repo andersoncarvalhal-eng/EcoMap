@@ -47,7 +47,9 @@ test('Layout, teclado e alternativa à cartografia', async t => {
         if (await page.locator('#btn-toggle-painel').getAttribute('aria-expanded') === 'false') {
           await activate(page, '#btn-toggle-painel');
         }
-        await expect(page.locator('#lista-ecopontos article').first()).toContainText('Materiais:');
+        const primeiroPonto = page.locator('#lista-ecopontos article').first();
+        await expect(primeiroPonto).toBeVisible();
+        await expect(primeiroPonto).toContainText('Materiais:');
         await fits(page, 'mapa com lista');
         await activate(page, '.abas-nav [aria-controls="aba-noticias"]');
         await expect(page.locator('#aba-noticias')).toBeVisible();

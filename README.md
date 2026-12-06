@@ -50,7 +50,7 @@ O endpoint de saúde informa o estado do serviço e da conexão com o banco de d
 
 ### Consulta pública e mapa
 
-- Mapa interativo com os ecopontos cadastrados no PostgreSQL.
+- Mapa interativo com os ecopontos cadastrados no PostgreSQL. Se a cartografia não carregar, os pontos disponíveis aparecem automaticamente em formato textual.
 - Pesquisa por nome ou endereço.
 - Filtro por tipo de material aceito.
 - Consulta de endereço, coordenadas, horário, contato e materiais de cada local.
