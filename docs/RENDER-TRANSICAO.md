@@ -1,5 +1,7 @@
 # Render — transição sem interromper o Static Site
 
+**Conferência de publicação — 06/12/2026.** O Static Site e a API no Render estão configurados com deploy automático de `develop`. A API já utiliza PostgreSQL. Um merge em `main` não publica, por si só, a versão integrada nesses serviços. As seções abaixo registram o planejamento anterior, não a configuração vigente. Para conferir a versão no ar, compare o SHA que o Render indica como ativo em cada serviço com o commit da entrega e verifique o domínio público e a API.
+
 ## O que já existe
 
 - Static Site publicado, segundo informação do responsável.

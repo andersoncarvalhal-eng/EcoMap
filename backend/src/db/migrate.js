@@ -1,10 +1,10 @@
 import "dotenv/config";
 
-import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pool } from "./pool.js";
+import { migrationChecksums } from "./migration-checksums.js";
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("./migrations/", import.meta.url));
 const MIGRATION_LOCK_ID = 2026112901;
@@ -40,7 +40,7 @@ async function runMigrations() {
     for (const filename of files) {
       const filePath = join(MIGRATIONS_DIR, filename);
       const sql = await readFile(filePath, "utf8");
-      const checksum = createHash("sha256").update(sql).digest("hex");
+      const { canonical, accepted } = migrationChecksums(sql);
 
       const result = await client.query(
         "SELECT checksum FROM schema_migrations WHERE filename = $1",
@@ -48,7 +48,7 @@ async function runMigrations() {
       );
 
       if (result.rowCount > 0) {
-        if (result.rows[0].checksum.trim() !== checksum) {
+        if (!accepted.has(result.rows[0].checksum.trim())) {
           throw new Error(
             `A migração ${filename} já foi aplicada, mas seu conteúdo foi alterado. Crie uma nova migração em vez de editar a anterior.`
           );
@@ -65,7 +65,7 @@ async function runMigrations() {
         await client.query(sql);
         await client.query(
           "INSERT INTO schema_migrations (filename, checksum) VALUES ($1, $2)",
-          [filename, checksum]
+          [filename, canonical]
         );
         await client.query("COMMIT");
         console.log(`Concluída: ${filename}`);

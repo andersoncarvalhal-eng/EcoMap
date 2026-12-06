@@ -115,6 +115,7 @@
         if (section === "ecopontos") loadPointsDashboard();
         if (section === "usuarios") loadUsers();
         if (section === "moderacao") loadModeration();
+        if (section === "noticias") window.EcoMapNoticias?.loadAdmin();
     }
 
     function renderActivities(items) {
@@ -321,7 +322,7 @@
     }
 
     async function deactivatePoint(point, button) {
-        if (!window.confirm('Inativar "' + point.nome + '"? O local deixará de aparecer no mapa, mas seu histórico será preservado.')) return;
+        if (!await confirmarAcao('Inativar "' + point.nome + '"? O local deixará de aparecer no mapa, mas seu histórico será preservado.')) return;
         button.disabled = true;
         try {
             const result = await request("/ecopontos/" + encodeURIComponent(point.id), { method: "DELETE" });
@@ -336,7 +337,7 @@
     }
 
     async function reactivatePoint(point, button) {
-        if (!window.confirm('Reativar "' + point.nome + '" e voltar a exibi-lo no mapa?')) return;
+        if (!await confirmarAcao('Reativar "' + point.nome + '" e voltar a exibi-lo no mapa?')) return;
         button.disabled = true;
         try {
             const result = await request("/admin/ecopontos/" + encodeURIComponent(point.id) + "/reativar", {
@@ -496,7 +497,7 @@
         const action = changes.tipo
             ? (changes.tipo === "ADMIN" ? "promover " : "alterar o perfil de ") + user.nome
             : (changes.ativo ? "ativar " : "desativar ") + user.nome;
-        if (!window.confirm("Confirma " + action + "?")) return;
+        if (!await confirmarAcao("Confirma " + action + "?")) return;
 
         try {
             const result = await request("/admin/usuarios/" + encodeURIComponent(user.id), {
@@ -608,7 +609,7 @@
     async function moderateItem(kind, item, status) {
         const label = status === "APROVADO" ? "aprovar" : "rejeitar";
         const noun = kind === "comentarios" ? "comentário" : "avaliação";
-        if (!window.confirm("Confirma " + label + " este " + noun + "?")) return;
+        if (!await confirmarAcao("Confirma " + label + " este " + noun + "?")) return;
 
         try {
             const result = await request("/admin/" + kind + "/" + encodeURIComponent(item.id), {
@@ -624,7 +625,7 @@
     }
 
     async function deleteComment(item) {
-        if (!window.confirm(
+        if (!await confirmarAcao(
             "Excluir este comentário da exibição pública? O registro será preservado no histórico administrativo."
         )) return;
 
@@ -649,7 +650,7 @@
     }
 
     async function deleteAllComments(button) {
-        const confirmed = window.confirm(
+        const confirmed = await confirmarAcao(
             "Confirma excluir TODOS os comentários ativos?\n\n" +
             "Os textos deixarão de aparecer publicamente e sairão da fila administrativa. " +
             "O histórico será preservado no banco de dados. As notas em estrelas NÃO serão apagadas."

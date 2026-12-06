@@ -7,6 +7,12 @@
     let currentUser = null;
     let favoritos = [];
     let avaliacoes = [];
+    const profileForm = document.getElementById("perfil-form");
+    const profileName = document.getElementById("perfil-nome");
+    const profileEmail = document.getElementById("perfil-email");
+    const profilePhone = document.getElementById("perfil-telefone");
+    const retryProfile = document.getElementById("perfil-repetir");
+    let profile = { loaded: false, busy: false };
 
     const materialNames = {
         entulho: "Construção e Entulho",
@@ -221,15 +227,43 @@
         });
     }
 
+    function fillProfile(user) {
+        profileName.value = user.nome || "";
+        profileEmail.value = user.email || "";
+        profilePhone.value = user.telefone || "";
+    }
+
+    function updateProfileControls(label) {
+        const locked = !profile.loaded || profile.busy;
+        profileName.readOnly = locked;
+        profilePhone.readOnly = locked;
+        setBusy(profileForm, locked, label);
+        profileForm.setAttribute("aria-busy", String(profile.busy));
+    }
+
     async function loadProfile() {
+        const requestProfile = profile;
+        if (!currentUser || requestProfile.loaded || requestProfile.busy) return;
+
+        retryProfile.hidden = true;
+        requestProfile.busy = true;
+        updateProfileControls("Carregando...");
+        showMessage("mensagem-perfil", "Carregando seus dados...");
         try {
             const result = await window.EcoMapAuth.request("/me/perfil");
-            const user = result.user;
-            document.getElementById("perfil-nome").value = user.nome || "";
-            document.getElementById("perfil-email").value = user.email || "";
-            document.getElementById("perfil-telefone").value = user.telefone || "";
+            if (profile !== requestProfile) return;
+            fillProfile(result.user);
+            requestProfile.loaded = true;
+            showMessage("mensagem-perfil", "");
         } catch (error) {
+            if (profile !== requestProfile) return;
+            retryProfile.hidden = false;
             showMessage("mensagem-perfil", error.message, "erro");
+        } finally {
+            if (profile === requestProfile) {
+                requestProfile.busy = false;
+                updateProfileControls("Salvar alterações");
+            }
         }
     }
 
@@ -273,20 +307,14 @@
             const results = await Promise.all([
                 window.EcoMapAuth.request("/me/resumo"),
                 window.EcoMapAuth.request("/me/favoritos"),
-                window.EcoMapAuth.request("/me/avaliacoes"),
-                window.EcoMapAuth.request("/me/perfil")
+                window.EcoMapAuth.request("/me/avaliacoes")
             ]);
 
             const summary = results[0].resumo || {};
             favoritos = Array.isArray(results[1].favoritos) ? results[1].favoritos : [];
             avaliacoes = Array.isArray(results[2].avaliacoes) ? results[2].avaliacoes : [];
-            const user = results[3].user || currentUser;
-
             document.getElementById("resumo-favoritos").textContent = String(summary.favoritos ?? favoritos.length);
             document.getElementById("resumo-avaliacoes").textContent = String(summary.avaliacoes ?? avaliacoes.length);
-            document.getElementById("perfil-nome").value = user.nome || "";
-            document.getElementById("perfil-email").value = user.email || "";
-            document.getElementById("perfil-telefone").value = user.telefone || "";
             renderFavorites(favoritos);
             renderReviews(avaliacoes);
             window.EcoMapMap?.refreshFavoritePopups?.();
@@ -347,28 +375,37 @@
         button.addEventListener("click", () => showView(button.dataset.openAccountView));
     });
 
-    document.getElementById("perfil-form").addEventListener("submit", async (event) => {
+    retryProfile.addEventListener("click", loadProfile);
+
+    profileForm.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const form = event.currentTarget;
+        const requestProfile = profile;
+        if (!requestProfile.loaded || requestProfile.busy) return;
         showMessage("mensagem-perfil", "");
 
-        const nome = document.getElementById("perfil-nome").value.trim();
-        const telefone = document.getElementById("perfil-telefone").value.trim();
+        const nome = profileName.value.trim();
+        const telefone = profilePhone.value.trim();
 
-        setBusy(form, true, "Salvando...");
+        requestProfile.busy = true;
+        updateProfileControls("Salvando...");
         try {
             const result = await window.EcoMapAuth.request("/me/perfil", {
                 method: "PATCH",
                 body: JSON.stringify({ nome, telefone })
             });
-            currentUser = result.user;
+            if (profile !== requestProfile) return;
+            fillProfile(result.user);
             window.EcoMapAuth.setUser(result.user);
             showMessage("mensagem-perfil", result.message || "Perfil atualizado.", "sucesso");
             showMessage("mensagem-conta", "Seus dados foram atualizados.", "sucesso");
         } catch (error) {
+            if (profile !== requestProfile) return;
             showMessage("mensagem-perfil", error.message, "erro");
         } finally {
-            setBusy(form, false, "Salvando...");
+            if (profile === requestProfile) {
+                requestProfile.busy = false;
+                updateProfileControls("Salvar alterações");
+            }
         }
     });
 
@@ -409,7 +446,15 @@
     };
 
     window.addEventListener("ecomap:account-updated", (event) => {
-        currentUser = event.detail?.user || null;
+        const user = event.detail?.user || null;
+        if (user?.id !== currentUser?.id) {
+            profile = { loaded: false, busy: false };
+            profileForm.reset();
+            retryProfile.hidden = true;
+            showMessage("mensagem-perfil", "");
+            updateProfileControls("Salvar alterações");
+        }
+        currentUser = user;
         if (currentUser) {
             refreshDashboard();
         } else {

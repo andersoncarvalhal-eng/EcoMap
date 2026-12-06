@@ -12,7 +12,7 @@
     --em-fundo: #f1f3ee;
     --em-linha: #e3e8e1;
     --em-texto: #26342d;
-    --em-texto-suave: #6e7971;
+    --em-texto-suave: #56635a;
     --em-sombra-painel: 0 14px 38px rgba(28, 43, 34, 0.16);
     --em-raio-padrao: 10px;
 }
@@ -134,7 +134,7 @@ header p {
     min-height: 47px;
     padding: 0 5px;
     border-bottom: 2px solid transparent;
-    color: #707b73;
+    color: #56635a;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -378,7 +378,7 @@ select {
 }
 
 .input-form::placeholder {
-    color: #929c94;
+    color: #56635a;
 }
 
 .input-form:focus {
@@ -434,7 +434,7 @@ select {
 }
 
 .link-indisponivel {
-    color: #7b857d;
+    color: #56635a;
     font-size: 11px;
 }
 
@@ -553,6 +553,7 @@ select {
 
 .account-nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 3px;
     overflow-x: auto;
     padding: 3px;
@@ -599,7 +600,7 @@ select {
 
 .account-section-heading p {
     margin: 0;
-    color: #778078;
+    color: #56635a;
     font-size: 11px;
     line-height: 1.5;
 }
@@ -635,14 +636,14 @@ select {
 }
 
 .account-action-card small {
-    color: #7a847c;
+    color: #56635a;
     font-size: 10px;
     line-height: 1.4;
 }
 
 .account-privacy-note {
     margin: 12px 1px 0;
-    color: #818a82;
+    color: #56635a;
     font-size: 10px;
     line-height: 1.45;
 }
@@ -692,7 +693,7 @@ select {
 .account-field-help {
     display: block;
     margin: -6px 0 10px;
-    color: #858e85;
+    color: #56635a;
     font-size: 10px;
     line-height: 1.4;
 }
@@ -765,6 +766,7 @@ select {
 }
 
 .admin-subnav {
+    flex-wrap: wrap;
     gap: 5px;
     margin-bottom: 12px;
 }
@@ -859,7 +861,7 @@ select {
     height: 28px;
     padding: 5px;
     border-radius: 7px;
-    color: #78837b;
+    color: #56635a;
     font-size: 19px;
 }
 
@@ -1317,7 +1319,7 @@ select {
 
 .legenda-mapa > p {
     margin: 10px 0 0;
-    color: #7a857c;
+    color: #56635a;
     font-size: 9px;
     line-height: 1.45;
     text-align: center;
@@ -1582,9 +1584,82 @@ select {
 .admin-moderation-note {
     max-width: 680px;
     margin: 10px auto 14px;
-    color: #78837b;
+    color: #56635a;
     font-size: 11px;
     line-height: 1.55;
     text-align: center;
 }
 
+
+/* Consulta textual, disponível mesmo sem cartografia. */
+#consulta-ecopontos summary {
+    padding-block: 10px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#lista-ecopontos .popup-moderno {
+    padding: 12px;
+    border: 1px solid var(--em-linha);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+#lista-ecopontos .ecoponto-proximo {
+    border: 2px solid var(--em-verde);
+}
+
+#estado-mapa:empty {
+    display: none;
+}
+
+#confirmacao {
+    width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 20px;
+    border: 1px solid var(--em-linha);
+    border-radius: 14px;
+    background: var(--em-papel);
+    color: #26342d;
+}
+
+#confirmacao::backdrop {
+    background: rgb(20 39 29 / 65%);
+}
+
+#confirmacao-texto {
+    margin-block: 12px 18px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+:where(summary, .leaflet-marker-icon, #titulo-avaliacoes, #lista-ecopontos article):focus-visible {
+    outline: 3px solid #10634a;
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .sem-mapa .mobile-handle {
+        display: none;
+    }
+
+    .sem-mapa .painel-flutuante {
+        top: 0;
+        max-height: 100dvh;
+        border-radius: 0;
+    }
+
+    .sem-mapa .conteudo-aba {
+        max-height: none;
+    }
+
+    .aba-btn {
+        white-space: normal;
+    }
+}
+
+@media (max-width: 360px) {
+    .aba-btn .material-symbols-rounded {
+        display: none;
+    }
+}

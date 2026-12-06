@@ -8,6 +8,7 @@ import accountRoutes from "./routes/account.routes.js";
 import reviewsRoutes from "./routes/reviews.routes.js";
 import ecopontosRoutes from "./routes/ecopontos.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import noticiasRoutes from "./routes/noticias.routes.js";
 
 const app = express();
 
@@ -54,6 +55,7 @@ app.use("/api/v1", accountRoutes);
 app.use("/api/v1", reviewsRoutes);
 app.use("/api/v1", ecopontosRoutes);
 app.use("/api/v1", adminRoutes);
+app.use("/api/v1", noticiasRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({

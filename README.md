@@ -19,6 +19,25 @@
 
 O **EcoMap São Luís** é uma aplicação web para ajudar a população a localizar ecopontos, consultar os materiais aceitos e encontrar orientações para o descarte correto de resíduos. A plataforma também oferece contas de usuário, avaliações moderadas e ferramentas administrativas para manter os dados do serviço.
 
+**Público-alvo:** moradores de São Luís que precisam decidir onde descartar cada material e administradores que mantêm o cadastro e moderam as contribuições.
+
+**Entrega P3 — UFMA, Engenharia da Computação.** Desenvolvimento de Sistemas Web (EECP0036), turma 24N12, 2026.2. Professor: Renan Sousa Freire. Equipe: Anderson Carvalhal Pimenta, Cauã Gabriel Santos Barros, Deyvison Sousa Nogueira e Wendel Davi Reis Costa.
+
+[Repositório](https://github.com/andersoncarvalhal-eng/EcoMap) · [PRD final e critérios de aceite](docs/PRD-FINAL.md) · [Auditoria inicial](docs/AUDITORIA-INICIAL.md) · [Preparação do pacote P3](docs/PACOTE-P3.md)
+
+## Requisitos da entrega
+
+| Área | Requisitos funcionais |
+|---|---|
+| Ecopontos | RF01 cadastrar; RF02 editar; RF03 inativar; RF04 listar e visualizar no mapa. |
+| Notícias | RF05 criar com título, resumo e imagem; RF06 editar e remover como administrador; RF07 consultar publicamente. |
+| Conta e sessão | RF08 cadastrar usuário; RF15 consultar e atualizar perfil; RF16 trocar senha confirmando a atual; RF23 entrar, manter sessão e sair. |
+| Localização | RF09 pesquisar por nome/endereço no painel; RF10 filtrar por resíduo; RF11 localizar o ecoponto mais próximo; RF12 abrir rota até o ponto escolhido. |
+| Participação | RF13 consultar e enviar avaliações (nota de 1 a 5 e comentário opcional); RF14 gerenciar favoritos; RF17 consultar o próprio histórico de avaliações. |
+| Administração e educação | RF18 consultar indicadores; RF19 pesquisar, filtrar e gerenciar usuários; RF20 moderar avaliações; RF21 moderar comentários; RF22 consultar orientações sobre resíduos. |
+
+Os 23 RFs compõem o escopo da versão pretendida v1.0, não uma lista de aprovações. A auditoria identificou RF05–RF07 como lacuna na base inicial; a homologação deve considerar o comportamento observado na revisão entregue.
+
 ## Aplicação em produção
 
 - **Site:** https://ecomap.pimencon.com.br/
@@ -76,7 +95,7 @@ As permissões são verificadas pela API em cada operação. Ocultar um botão n
 
 | Camada | Tecnologias |
 |---|---|
-| Frontend | HTML5, CSS3 e JavaScript (ES Modules) |
+| Frontend | HTML5, CSS3 e JavaScript servidos como arquivos estáticos, sem build |
 | Mapa | Leaflet e OpenStreetMap |
 | Backend | Node.js 22+ e Express |
 | API | REST com respostas JSON |
@@ -86,6 +105,8 @@ As permissões são verificadas pela API em cada operação. Ocultar um botão n
 | Segurança HTTP | Helmet, CORS e limites de requisição |
 | Testes | Node.js Test Runner |
 | Hospedagem | Render |
+
+O navegador consulta a API via HTTP/JSON; não se conecta diretamente ao banco. O Leaflet desenha o mapa com dados geográficos, enquanto o PostgreSQL é a fonte dos cadastros, vínculos e contribuições. A separação permite publicar a interface estática e evoluir validação, permissões e persistência na API sem distribuir credenciais ao cliente.
 
 ## Estrutura do projeto
 
@@ -136,7 +157,7 @@ Os arquivos antigos `index.html`, `script.js` e `style.css` que ficavam na raiz 
 
 - Node.js 22 ou superior.
 - npm.
-- PostgreSQL acessível pela variável `DATABASE_URL`.
+- PostgreSQL local em execução, com ferramentas de cliente (`createuser`, `createdb` e `psql` no PATH) e acesso para criar usuário e bancos de desenvolvimento e teste.
 - VS Code com Live Server (ou outro servidor HTTP estático) para abrir o frontend.
 
 ### 1. Baixar o projeto
@@ -146,12 +167,22 @@ git clone https://github.com/andersoncarvalhal-eng/EcoMap.git
 cd EcoMap
 ```
 
+Se já tem o clone ou recebeu o pacote, abra o terminal na pasta que contém `backend`, `frontend` e este README e pule o clone.
+
+Em uma instalação PostgreSQL local nova, execute uma vez (substitua `postgres` se o administrador local tiver outro nome). Defina a senha apenas quando solicitada. Se o papel e os bancos já existem, use os correspondentes sem recriá-los:
+
+```powershell
+createuser -h localhost -U postgres --pwprompt ecomap_local
+createdb -h localhost -U postgres -O ecomap_local ecomap_dev
+createdb -h localhost -U postgres -O ecomap_local ecomap_test
+```
+
 ### 2. Configurar o backend
 
 ```powershell
 cd backend
-npm install
-Copy-Item .env.example .env
+npm ci
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
@@ -159,9 +190,9 @@ Preencha o arquivo `.env` com os dados do seu ambiente:
 
 ```env
 PORT=10000
-DATABASE_URL=postgresql://USUARIO:SENHA@HOST:5432/NOME_DO_BANCO?sslmode=require
-JWT_SECRET=COLOQUE_UMA_CHAVE_ALEATORIA_FORTE
-FRONTEND_ORIGINS=https://ecomap.pimencon.com.br,http://localhost:5500,http://127.0.0.1:5500
+DATABASE_URL=postgresql://ecomap_local:SENHA_LOCAL@localhost:5432/ecomap_dev
+JWT_SECRET=
+FRONTEND_ORIGINS=http://localhost:5500,http://127.0.0.1:5500
 ```
 
 Gere uma chave JWT forte com:
@@ -170,17 +201,19 @@ Gere uma chave JWT forte com:
 node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
 ```
 
-**Nunca compartilhe ou envie o arquivo `.env` ao GitHub.** Não coloque credenciais reais neste README.
+Use a porta real do PostgreSQL se não for 5432. Substitua `SENHA_LOCAL` pela senha do papel (codifique caracteres reservados na URL) e o valor de `JWT_SECRET` pela chave gerada. `PORT` deve coincidir com a porta da API esperada pelo frontend; `FRONTEND_ORIGINS` lista as origens exatas do servidor estático, separadas por vírgula. Não use a URL do Render para estes passos. **Nunca compartilhe arquivos de ambiente com valores reais.**
 
 ### 3. Preparar o banco de dados
 
-Com a variável `DATABASE_URL` apontando para o banco desejado, execute:
+No terminal da pasta `backend`, com `DATABASE_URL` apontando para **ecomap_dev local**, execute (estrutura e dados iniciais no mesmo comando):
 
 ```powershell
 npm run db:migrate
 ```
 
 ### 4. Executar os testes
+
+Rode a suíte em um terminal sem `DATABASE_URL` exportada: o teste de saúde sem configuração espera `database: not_configured`. O arquivo `.env` pode permanecer na pasta; não o carregue para essa suíte.
 
 ```powershell
 npm test
@@ -203,6 +236,8 @@ Verifique a conexão:
 ```powershell
 Invoke-RestMethod http://localhost:10000/api/v1/health
 ```
+
+Execute a verificação em **outro terminal** e confira `database: connected` na resposta. Um HTTP 200 sozinho não confirma a conexão: `not_configured` indica URL ausente e `unavailable`, falha de acesso. Nesse caso confira serviço, porta, usuário, senha e banco locais antes de prosseguir.
 
 ### 6. Abrir o frontend
 
@@ -252,12 +287,18 @@ Todas as rotas estão sob o prefixo `/api/v1`.
 | Autenticação | `POST /registro`, `POST /login`, `GET /me` |
 | Ecopontos | `GET /ecopontos`, `GET /ecopontos/:id` |
 | Materiais | `GET /materiais` |
+| Notícias públicas | `GET /noticias` (somente ativas já publicadas; mais recentes primeiro) |
+| Notícias administrativas | `GET/POST /admin/noticias`, `PUT/DELETE /admin/noticias/:noticiaId` |
 | Conta | `GET /me/resumo`, `GET /me/perfil`, `PATCH /me/perfil`, `PATCH /me/senha` |
 | Favoritos | `GET /me/favoritos`, `POST /me/favoritos/:ecopontoId`, `DELETE /me/favoritos/:ecopontoId` |
 | Avaliações | `GET /ecopontos/:id/avaliacoes`, `POST /ecopontos/:id/avaliacoes` |
 | Administração | `/admin/dashboard`, `/admin/usuarios`, `/admin/ecopontos`, `/admin/comentarios`, `/admin/avaliacoes` |
 
 As rotas privadas exigem o cabeçalho `Authorization: Bearer <token>`. As rotas administrativas também exigem perfil ADMIN ativo, validado no banco.
+
+Para criar ou substituir uma notícia, envie `titulo` (1–200 caracteres), `resumo` (1–500) e `imagem_url` (HTTP ou HTTPS, até 2048 caracteres, sem credenciais). A criação responde 201 com `noticia`; as listas respondem 200 com `noticias`. A remoção é lógica: preserva o registro e suas referências, mas o retira da consulta pública. Não é necessária uma migration adicional: a tabela `publicacoes` já integra o esquema inicial.
+
+**Documentos da P3:** [auditoria inicial](docs/AUDITORIA-INICIAL.md), [PRD](docs/PRD-FINAL.md), [matriz e resultados](docs/VALIDACAO-FINAL.md), [relatório ilustrado](docs/RELATORIO-FINAL.md), [declaração de IA](docs/USO-DE-IA.md) e [preparo do pacote](docs/PACOTE-P3.md).
 
 A documentação de uso da API e do backend está em:
 
@@ -279,14 +320,48 @@ Configurações e segredos são definidos nas variáveis de ambiente do serviço
 
 ## Testes e integração contínua
 
-Execute os testes do backend com:
+Para reproduzir os testes de interface, use Node 22.12 ou superior
+(requisito da ferramenta axe usada nesses testes). Sirva o diretório `frontend` em
+`http://127.0.0.1:5500` e a API ligada exclusivamente ao banco **ecomap_test**
+em `http://localhost:10000`. Cadastre e promova uma conta fictícia nesse
+banco. Na raiz do clone, crie o arquivo local ignorado `.env.e2e` com
+`ADMIN_EMAIL` e `ADMIN_PASSWORD` dessa conta. Os roteiros criam dados de
+demonstração; não os aponte a serviços publicados. Execute na raiz:
 
 ```powershell
-cd backend
-npm test
+npm ci --prefix e2e
+cd e2e
+npx playwright install chromium
+cd ..
+node e2e/browser-public.mjs
+node --env-file=.env.e2e e2e/browser-admin.mjs todos
+node --env-file=.env.e2e --test e2e/layout-keyboard.mjs
 ```
 
-O GitHub Actions verifica a sintaxe dos arquivos JavaScript do frontend, instala as dependências do backend e executa a suíte automatizada em alterações nas branches `main` e `develop` e em pull requests direcionados a elas.
+Pode-se selecionar um Chromium já instalado com `E2E_CHROMIUM` (caminho do
+executável). Os dois primeiros roteiros de navegador atualizam as capturas e
+seus relatórios; para a entrega, preserve os arquivos da rodada homologada.
+
+A suíte Node inclui testes com dependências simuladas; passar em `npm test` não comprova persistência em PostgreSQL nem os fluxos de navegador. Para um ensaio com banco real, em um terminal separado na pasta `backend`, aponte `DATABASE_URL` **somente para ecomap_test local** antes de migrar e iniciar a API. Por exemplo, prepare um `.env.test` privado com as quatro variáveis acima, trocando apenas o banco e usando uma chave JWT de teste. Com a API de desenvolvimento parada e sem variáveis herdadas apontando para outro banco, execute:
+
+```powershell
+node --env-file=.env.test src/db/migrate.js
+node --env-file=.env.test src/server.js
+```
+
+Confira `database: connected`, consulte `GET /api/v1/ecopontos` e use contas fictícias no frontend. Uma consulta bem-sucedida a ecopontos confirma acesso às tabelas além do teste básico de conexão.
+
+Para a [suíte de integração com PostgreSQL](backend/integration/postgres.mjs), não é preciso iniciar a API à parte. Na pasta `backend`, com o mesmo `.env.test` apontando para um banco local cujo nome termina em `_test`, execute:
+
+```powershell
+node --env-file=.env.test --test integration/postgres.mjs
+```
+
+A suíte usa um schema temporário próprio para as migrations e abre uma porta HTTP local. O GitHub Actions verifica a sintaxe do frontend e executa a suíte padrão do backend nas branches e nos caminhos definidos no [workflow](.github/workflows/testes.yml).
+
+## Acessibilidade
+
+Critérios de aceite da P3: contraste de pelo menos **4,5:1** para texto comum; campos com rótulos associados; imagens informativas com alternativa textual; fluxos completos por teclado e foco visível. No mapa e no painel, verificar seleção e fechamento de diálogos, comunicação de erros sem depender de cor e acesso aos dados quando o mapa falhar. Repetir em celular, tablet e computador, sem rolagem horizontal indevida. Esses critérios orientam os testes; não são uma certificação de conformidade.
 
 ## Segurança
 

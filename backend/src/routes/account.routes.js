@@ -31,6 +31,7 @@ export function createAccountRouter({ db = pool, secret } = {}) {
   const passwordChangeLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 5,
+    keyGenerator: (req) => req.auth.userId,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -160,10 +161,16 @@ export function createAccountRouter({ db = pool, secret } = {}) {
       }
 
       const newHash = await hashPassword(novaSenha);
-      await db.query(
-        "UPDATE usuarios SET senha_hash = $1 WHERE id = $2 AND ativo = TRUE",
-        [newHash, req.auth.userId]
+      const saved = await db.query(
+        "UPDATE usuarios SET senha_hash = $1 WHERE id = $2 AND ativo = TRUE AND senha_hash = $3",
+        [newHash, req.auth.userId, current.rows[0].senha_hash]
       );
+      if (!saved.rowCount) {
+        return res.status(409).json({
+          error: "PASSWORD_CHANGE_CONFLICT",
+          message: "A conta mudou durante a operação. Confira a senha atual e tente novamente."
+        });
+      }
 
       return res.status(200).json({
         message: "Senha alterada com sucesso. Sua sessão atual continua ativa."

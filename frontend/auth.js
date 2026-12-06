@@ -11,6 +11,9 @@
     const accountScreen = document.getElementById("tela-conta");
     const loginTabLabel = document.getElementById("aba-login-label");
 
+    const retrySessionButton = document.getElementById("revalidar-sessao");
+    let expiryTimer;
+    let sessionRevision = 0;
     const messageTimers = new WeakMap();
 
     function showMessage(elementId, message, type) {
@@ -83,14 +86,24 @@
 
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
-            throw new Error(payload.message || "Não foi possível concluir a operação. Tente novamente.");
+            const error = new Error(payload?.message || "Não foi possível concluir a operação. Tente novamente.");
+            error.status = response.status;
+            error.code = payload?.error;
+            throw error;
         }
 
         return payload;
     }
 
     function clearSession() {
-        window.sessionStorage.removeItem(SESSION_KEY);
+        sessionRevision++;
+        window.clearTimeout(expiryTimer);
+        retrySessionButton.hidden = true;
+        try {
+            window.sessionStorage.removeItem(SESSION_KEY);
+        } catch (_error) {
+            // A sessão não pode persistir quando o armazenamento está bloqueado.
+        }
     }
 
     function saveSession(token, expiresIn) {
@@ -111,7 +124,6 @@
                 || typeof session.token !== "string"
                 || !session.token
                 || !Number.isFinite(session.expiresAt)
-                || session.expiresAt <= Date.now()
             ) {
                 clearSession();
                 return null;
@@ -125,6 +137,24 @@
     }
 
     let currentUser = null;
+
+    function expireSession() {
+        const focusWasInAccount = accountScreen.contains(document.activeElement);
+        clearSession();
+        renderAccount(null);
+        showMessage("mensagem-login", "Sua sessão expirou. Entre novamente para continuar.", "erro");
+        if (focusWasInAccount) document.getElementById("login-email").focus();
+    }
+
+    function watchExpiry(expiresAt) {
+        window.clearTimeout(expiryTimer);
+        const remaining = expiresAt - Date.now();
+        if (remaining <= 0) {
+            expireSession();
+            return;
+        }
+        expiryTimer = window.setTimeout(() => watchExpiry(expiresAt), Math.min(remaining, 2147483647));
+    }
 
     function renderAccount(user) {
         const authenticated = Boolean(user);
@@ -151,6 +181,7 @@
 
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+        clearSession();
         showMessage("mensagem-login", "", "");
 
         const email = document.getElementById("login-email").value.trim();
@@ -172,11 +203,14 @@
                 throw new Error("A API retornou um prazo de sessão inválido.");
             }
 
-            saveSession(result.token, expiresIn);
             const profile = await apiRequest("/me", { token: result.token });
+            if (!profile.user) throw new Error("Não foi possível carregar seu perfil.");
+            saveSession(result.token, expiresIn);
+            watchExpiry(readSession().expiresAt);
 
             loginForm.reset();
             renderAccount(profile.user);
+            document.querySelector("#tela-conta .account-nav-btn")?.focus();
             showMessage("mensagem-conta", "Login efetuado com sucesso.", "sucesso");
         } catch (error) {
             clearSession();
@@ -236,28 +270,60 @@
             return;
         }
 
+        watchExpiry(session.expiresAt);
+        if (session.expiresAt <= Date.now()) return;
+
+        const revision = sessionRevision;
+        retrySessionButton.disabled = true;
         try {
             const profile = await apiRequest("/me", { token: session.token });
+            if (revision !== sessionRevision) return;
+            if (session.expiresAt <= Date.now()) {
+                expireSession();
+                return;
+            }
+            if (!profile.user) throw new Error("A API não retornou seu perfil.");
+            retrySessionButton.hidden = true;
+            showMessage("mensagem-login", "", "");
             renderAccount(profile.user);
-        } catch (_error) {
-            clearSession();
-            renderAccount(null);
+        } catch (error) {
+            if (revision !== sessionRevision) return;
+            if (error.status === 401 || error.status === 403) {
+                expireSession();
+                return;
+            }
+            retrySessionButton.hidden = false;
+            showMessage("mensagem-login", "Não foi possível verificar sua sessão. Tente novamente.", "erro");
+        } finally {
+            retrySessionButton.disabled = false;
         }
     }
 
+    retrySessionButton.addEventListener("click", restoreSession);
     renderAccount(null);
     restoreSession();
 
     async function authenticatedRequest(path, options = {}) {
         const session = readSession();
-        if (!session) {
+        if (session && session.expiresAt <= Date.now()) expireSession();
+        if (!session || !currentUser) {
             throw new Error("Entre na sua conta para acessar este recurso.");
         }
-        return apiRequest(path, { ...options, token: session.token });
+        const revision = sessionRevision;
+        try {
+            const result = await apiRequest(path, { ...options, token: session.token });
+            if (revision !== sessionRevision) throw new Error("A sessão mudou. Entre novamente se necessário.");
+            return result;
+        } catch (error) {
+            if (error.status === 401 && error.code !== "CURRENT_PASSWORD_INVALID" && revision === sessionRevision) {
+                expireSession();
+            }
+            throw error;
+        }
     }
 
     window.EcoMapAuth = {
-        isAuthenticated: () => Boolean(readSession()),
+        isAuthenticated: () => Boolean(currentUser && readSession()?.expiresAt > Date.now()),
         request: authenticatedRequest,
         getUser: () => currentUser,
         setUser: (user) => renderAccount(user)
