@@ -90,6 +90,8 @@ button {
 
 .logo {
     align-items: center;
+    justify-content: center;
+    text-align: center;
     gap: 12px;
 }
 
