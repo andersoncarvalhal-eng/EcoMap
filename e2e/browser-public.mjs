@@ -7,8 +7,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const web = 'http://127.0.0.1:5500';
 const api = 'http://localhost:10000/api/v1';
-const docs = new URL('../docs/', import.meta.url);
-const evidence = new URL('evidencias/', docs);
+const resultsDir = new URL('../test-results/', import.meta.url);
+const evidence = new URL('evidencias/', resultsDir);
 const started = new Date().toISOString();
 const run = randomUUID().slice(0, 8);
 const name = 'Pessoa E2E ' + run;
@@ -514,6 +514,6 @@ try {
             'A interface agora impede a edição nessa janela. O teste atrasa a consulta real sem substituir o resultado, confirma que o campo e o botão não permitem salvar, libera o GET e confere ' +
             'o conteúdo do PATCH e a persistência após recarga.', '',
     ].join('\n');
-    await writeFile(new URL('NAVEGADOR.md', docs), report);
+    await writeFile(new URL('NAVEGADOR.md', resultsDir), report);
     if (approved !== results.length) process.exitCode = 1;
 }

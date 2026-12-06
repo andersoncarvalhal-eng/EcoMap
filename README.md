@@ -23,7 +23,7 @@ O **EcoMap São Luís** é uma aplicação web para ajudar a população a local
 
 **Entrega P3 — UFMA, Engenharia da Computação.** Desenvolvimento de Sistemas Web (EECP0036), turma 24N12, 2026.2. Professor: Renan Sousa Freire. Equipe: Anderson Carvalhal Pimenta, Cauã Gabriel Santos Barros, Deyvison Sousa Nogueira e Wendel Davi Reis Costa.
 
-[Repositório](https://github.com/andersoncarvalhal-eng/EcoMap) · [PRD final e critérios de aceite](docs/PRD-FINAL.md) · [Auditoria inicial](docs/AUDITORIA-INICIAL.md) · [Preparação do pacote P3](docs/PACOTE-P3.md)
+[Repositório](https://github.com/andersoncarvalhal-eng/EcoMap)
 
 ## Requisitos da entrega
 
@@ -125,15 +125,17 @@ EcoMap/
 │   │   ├── app.js
 │   │   └── server.js
 │   ├── test/
+│   ├── integration/
 │   ├── .env.example
 │   ├── package.json
 │   ├── package-lock.json
 │   └── README.md
-├── docs/
-│   ├── ECOPONTOS-API.md
-│   ├── ARQUITETURA.md
-│   ├── DIAGNOSTICO-REPOSITORIO.md
-│   └── RENDER-TRANSICAO.md
+├── e2e/
+│   ├── browser-public.mjs
+│   ├── browser-admin.mjs
+│   ├── layout-keyboard.mjs
+│   ├── package.json
+│   └── package-lock.json
 ├── frontend/
 │   ├── index.html
 │   ├── config.js
@@ -141,11 +143,12 @@ EcoMap/
 │   ├── auth.js
 │   ├── account.js
 │   ├── admin.js
+│   ├── noticias.js
+│   ├── noticias.css
 │   ├── style.css
 │   ├── refinamento-visual.css
 │   └── polimento-profissional.css
 ├── .gitignore
-├── README-ETAPA0.md
 └── README.md
 ```
 
@@ -298,14 +301,7 @@ As rotas privadas exigem o cabeçalho `Authorization: Bearer <token>`. As rotas 
 
 Para criar ou substituir uma notícia, envie `titulo` (1–200 caracteres), `resumo` (1–500) e `imagem_url` (HTTP ou HTTPS, até 2048 caracteres, sem credenciais). A criação responde 201 com `noticia`; as listas respondem 200 com `noticias`. A remoção é lógica: preserva o registro e suas referências, mas o retira da consulta pública. Não é necessária uma migration adicional: a tabela `publicacoes` já integra o esquema inicial.
 
-**Documentos da P3:** [auditoria inicial](docs/AUDITORIA-INICIAL.md), [PRD](docs/PRD-FINAL.md), [matriz e resultados](docs/VALIDACAO-FINAL.md), [relatório ilustrado](docs/RELATORIO-FINAL.md), [declaração de IA](docs/USO-DE-IA.md) e [preparo do pacote](docs/PACOTE-P3.md).
-
-A documentação de uso da API e do backend está em:
-
-- [Documentação da API de ecopontos](docs/ECOPONTOS-API.md)
-- [Documentação do backend, autenticação e administração](backend/README.md)
-
-**Documentos históricos:** `README-ETAPA0.md` e os arquivos de diagnóstico e transição em `docs/` foram preservados para rastreabilidade do projeto. Eles registram etapas anteriores e podem não refletir integralmente a implementação atual; em caso de divergência, consulte o código em `frontend/` e `backend/` e esta documentação principal.
+Consulte o [guia do backend](backend/README.md) para instruções de autenticação e administração.
 
 
 ## Publicação
@@ -339,8 +335,8 @@ node --env-file=.env.e2e --test e2e/layout-keyboard.mjs
 ```
 
 Pode-se selecionar um Chromium já instalado com `E2E_CHROMIUM` (caminho do
-executável). Os dois primeiros roteiros de navegador atualizam as capturas e
-seus relatórios; para a entrega, preserve os arquivos da rodada homologada.
+executável). Os dois primeiros roteiros de navegador salvam relatórios e capturas
+em `test-results/`, uma pasta local ignorada pelo Git.
 
 A suíte Node inclui testes com dependências simuladas; passar em `npm test` não comprova persistência em PostgreSQL nem os fluxos de navegador. Para um ensaio com banco real, em um terminal separado na pasta `backend`, aponte `DATABASE_URL` **somente para ecomap_test local** antes de migrar e iniciar a API. Por exemplo, prepare um `.env.test` privado com as quatro variáveis acima, trocando apenas o banco e usando uma chave JWT de teste. Com a API de desenvolvimento parada e sem variáveis herdadas apontando para outro banco, execute:
 
