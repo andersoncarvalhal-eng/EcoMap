@@ -108,7 +108,8 @@
         adminPanel.querySelectorAll("[data-admin-section]").forEach((button) => {
             const active = button.dataset.adminSection === section;
             button.classList.toggle("ativo", active);
-            button.setAttribute("aria-pressed", String(active));
+            if (active) button.setAttribute("aria-current", "location");
+            else button.removeAttribute("aria-current");
         });
 
         if (section === "dashboard") loadDashboard();
@@ -318,7 +319,7 @@
         document.getElementById("admin-contato").value = point.contato || "";
         renderMaterials(point.materiais);
         setMessage("admin-form-message", "Editando: " + point.nome, "sucesso");
-        document.getElementById("admin-form-title").scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("admin-nome").focus();
     }
 
     async function deactivatePoint(point, button) {

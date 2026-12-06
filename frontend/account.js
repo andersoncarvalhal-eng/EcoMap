@@ -372,8 +372,14 @@
     });
 
     root.querySelectorAll("[data-open-account-view]").forEach((button) => {
-        button.addEventListener("click", () => showView(button.dataset.openAccountView));
+        button.addEventListener("click", () => {
+            const view = button.dataset.openAccountView;
+            showView(view);
+            root.querySelector(`[data-account-view="${view}"]`)?.focus();
+        });
     });
+
+    document.getElementById("conta-explorar").addEventListener("click", () => window.mudarAba("mapa"));
 
     retryProfile.addEventListener("click", loadProfile);
 

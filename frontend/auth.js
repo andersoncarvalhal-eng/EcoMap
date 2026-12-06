@@ -169,7 +169,7 @@
             const name = user.nome || "";
             document.getElementById("conta-nome").textContent = name;
             document.getElementById("conta-email").textContent = user.email || "";
-            document.getElementById("conta-tipo").textContent = user.tipo || "COMUM";
+            document.getElementById("conta-tipo").hidden = user.tipo !== "ADMIN";
             const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
             document.getElementById("conta-avatar").textContent = initials || "EC";
         }

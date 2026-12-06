@@ -180,25 +180,11 @@
                     <section class="account-hero">
                         <div class="account-avatar" id="conta-avatar" aria-hidden="true">EC</div>
                         <div class="account-identity">
-                            <p>Bem-vindo de volta</p>
                             <h2 id="conta-nome">Sua conta</h2>
                             <span id="conta-email"></span>
                         </div>
-                        <span class="account-role" id="conta-tipo">COMUM</span>
+                        <span class="account-role" id="conta-tipo" hidden>Admin</span>
                     </section>
-
-                    <div class="account-stats" aria-label="Resumo da sua atividade">
-                        <button type="button" class="account-stat" data-account-view="favorites">
-                            <span class="material-symbols-rounded" aria-hidden="true">favorite</span>
-                            <strong id="resumo-favoritos">0</strong>
-                            <span>Favoritos</span>
-                        </button>
-                        <button type="button" class="account-stat" data-account-view="reviews">
-                            <span class="material-symbols-rounded" aria-hidden="true">star</span>
-                            <strong id="resumo-avaliacoes">0</strong>
-                            <span>Avaliações</span>
-                        </button>
-                    </div>
 
                     <nav class="account-nav" aria-label="Navegação da conta">
                         <button type="button" class="account-nav-btn ativo" data-account-view="overview" aria-pressed="true">
@@ -223,28 +209,20 @@
 
                     <div class="account-content">
                         <section class="account-view ativa" data-account-panel="overview">
-                            <div class="account-section-heading">
-                                <div>
-                                    <h3>Seu EcoMap</h3>
-                                    <p>Acompanhe seus locais salvos e sua participação.</p>
-                                </div>
+                            <div class="account-section-heading"><h3>Minha atividade</h3></div>
+                            <div class="account-stats" aria-label="Resumo da sua atividade">
+                                <button type="button" class="account-stat" data-open-account-view="favorites">
+                                    <span class="material-symbols-rounded" aria-hidden="true">favorite</span>
+                                    <strong id="resumo-favoritos">0</strong>
+                                    <span>Favoritos</span>
+                                </button>
+                                <button type="button" class="account-stat" data-open-account-view="reviews">
+                                    <span class="material-symbols-rounded" aria-hidden="true">star</span>
+                                    <strong id="resumo-avaliacoes">0</strong>
+                                    <span>Avaliações</span>
+                                </button>
                             </div>
-                            <button type="button" class="account-action-card" data-open-account-view="profile">
-                                <span class="account-action-icon"><span class="material-symbols-rounded" aria-hidden="true">manage_accounts</span></span>
-                                <span><strong>Meus dados</strong><small>Confira e atualize seu nome e telefone.</small></span>
-                                <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
-                            </button>
-                            <button type="button" class="account-action-card" data-open-account-view="favorites">
-                                <span class="account-action-icon"><span class="material-symbols-rounded" aria-hidden="true">favorite</span></span>
-                                <span><strong>Meus ecopontos favoritos</strong><small>Acesse rapidamente os locais que salvou.</small></span>
-                                <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
-                            </button>
-                            <button type="button" class="account-action-card" data-open-account-view="reviews">
-                                <span class="account-action-icon"><span class="material-symbols-rounded" aria-hidden="true">rate_review</span></span>
-                                <span><strong>Minhas avaliações</strong><small>Consulte suas notas e comentários.</small></span>
-                                <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
-                            </button>
-                            <p class="account-privacy-note"><span class="material-symbols-rounded" aria-hidden="true">lock</span> Seus dados de conta são acessados somente com sua sessão autenticada.</p>
+                            <button type="button" id="conta-explorar" class="btn-secundario">Explorar ecopontos no mapa</button>
                         </section>
 
                         <section class="account-view" data-account-panel="profile" hidden>
@@ -285,21 +263,18 @@
 
                         <section class="account-view admin-view" data-account-panel="admin" hidden>
                             <div class="account-section-heading">
-                                <div>
-                                    <h3>Painel administrativo</h3>
-                                    <p>Gerencie os dados e a participação da comunidade EcoMap.</p>
-                                </div>
+                                <h3>Painel administrativo</h3>
                             </div>
 
                             <nav class="admin-subnav" aria-label="Seções administrativas">
-                                <button type="button" class="admin-subnav-btn ativo" data-admin-section="dashboard" aria-pressed="true">Visão geral</button>
-                                <button type="button" class="admin-subnav-btn" data-admin-section="ecopontos" aria-pressed="false">Ecopontos</button>
-                                <button type="button" class="admin-subnav-btn" data-admin-section="usuarios" aria-pressed="false">Usuários</button>
-                                <button type="button" class="admin-subnav-btn" data-admin-section="moderacao" aria-pressed="false">Moderação</button>
-                                <button type="button" class="admin-subnav-btn" data-admin-section="noticias" aria-controls="admin-noticias" aria-pressed="false">Notícias</button>
+                                <button type="button" id="admin-nav-dashboard" class="admin-subnav-btn ativo" data-admin-section="dashboard" aria-controls="admin-dashboard" aria-current="location">Visão geral</button>
+                                <button type="button" id="admin-nav-ecopontos" class="admin-subnav-btn" data-admin-section="ecopontos" aria-controls="admin-ecopontos">Ecopontos</button>
+                                <button type="button" id="admin-nav-usuarios" class="admin-subnav-btn" data-admin-section="usuarios" aria-controls="admin-usuarios">Usuários</button>
+                                <button type="button" id="admin-nav-moderacao" class="admin-subnav-btn" data-admin-section="moderacao" aria-controls="admin-moderacao">Moderação</button>
+                                <button type="button" id="admin-nav-noticias" class="admin-subnav-btn" data-admin-section="noticias" aria-controls="admin-noticias">Notícias</button>
                             </nav>
 
-                            <section class="admin-section" data-admin-section-panel="dashboard">
+                            <section id="admin-dashboard" class="admin-section" data-admin-section-panel="dashboard" aria-labelledby="admin-nav-dashboard">
                                 <div class="admin-metrics admin-metrics-dashboard" aria-label="Indicadores gerais">
                                     <article class="admin-metric"><span>Usuários</span><strong id="admin-dash-usuarios">0</strong></article>
                                     <article class="admin-metric"><span>Usuários ativos</span><strong id="admin-dash-usuarios-ativos">0</strong></article>
@@ -322,28 +297,16 @@
                                 <p id="admin-dashboard-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
                             </section>
 
-                            <section class="admin-section" data-admin-section-panel="ecopontos" hidden>
+                            <section id="admin-ecopontos" class="admin-section" data-admin-section-panel="ecopontos" aria-labelledby="admin-nav-ecopontos" hidden>
                                 <div class="admin-metrics" aria-label="Resumo dos ecopontos">
                                     <article class="admin-metric"><span>Total cadastrados</span><strong id="admin-total">0</strong></article>
                                     <article class="admin-metric"><span>Ativos</span><strong id="admin-ativos">0</strong></article>
                                     <article class="admin-metric"><span>Inativos</span><strong id="admin-inativos">0</strong></article>
                                 </div>
 
-                                <div class="admin-toolbar">
-                                    <label class="admin-search-label" for="admin-busca">Buscar ecoponto</label>
-                                    <input id="admin-busca" class="input-form" type="search" maxlength="100" placeholder="Nome ou endereço">
-                                    <div class="admin-toolbar-actions">
-                                        <button type="button" id="admin-btn-buscar" class="btn-secundario">Buscar</button>
-                                        <button type="button" id="admin-btn-atualizar" class="btn-secundario">Atualizar lista</button>
-                                    </div>
-                                </div>
-
                                 <section class="admin-form-card">
                                     <div class="account-section-heading">
-                                        <div>
-                                            <h4 id="admin-form-title">Cadastrar ecoponto</h4>
-                                            <p>Preencha os dados e selecione os materiais aceitos.</p>
-                                        </div>
+                                        <h4 id="admin-form-title">Cadastrar ecoponto</h4>
                                     </div>
                                     <form id="admin-ecoponto-form" class="account-form">
                                         <label class="campo-label" for="admin-nome">Nome do ecoponto</label>
@@ -382,13 +345,21 @@
                                     <h4>Ecopontos cadastrados</h4>
                                     <span id="admin-list-status" class="admin-list-status" role="status" aria-live="polite"></span>
                                 </div>
+                                <div class="admin-toolbar">
+                                    <label class="admin-search-label" for="admin-busca">Buscar ecoponto</label>
+                                    <input id="admin-busca" class="input-form" type="search" maxlength="100" placeholder="Nome ou endereço">
+                                    <div class="admin-toolbar-actions">
+                                        <button type="button" id="admin-btn-buscar" class="btn-secundario">Buscar</button>
+                                        <button type="button" id="admin-btn-atualizar" class="btn-secundario">Atualizar lista</button>
+                                    </div>
+                                </div>
                                 <div id="admin-lista-ecopontos" class="account-list admin-list" aria-live="polite" aria-busy="false">
                                     <p class="estado-avaliacoes">Abra esta área para carregar os ecopontos.</p>
                                 </div>
                                 <p id="admin-message" class="mensagem-feedback account-message" role="status" aria-live="polite"></p>
                             </section>
 
-                            <section class="admin-section" data-admin-section-panel="usuarios" hidden>
+                            <section id="admin-usuarios" class="admin-section" data-admin-section-panel="usuarios" aria-labelledby="admin-nav-usuarios" hidden>
                                 <div class="admin-toolbar">
                                     <label class="admin-search-label" for="admin-usuarios-busca">Buscar usuário</label>
                                     <input id="admin-usuarios-busca" class="input-form" type="search" maxlength="100" placeholder="Nome ou e-mail">
@@ -430,7 +401,7 @@
                                 <p id="admin-usuarios-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
                             </section>
 
-                            <section class="admin-section" data-admin-section-panel="moderacao" hidden>
+                            <section id="admin-moderacao" class="admin-section" data-admin-section-panel="moderacao" aria-labelledby="admin-nav-moderacao" hidden>
                                 <div class="admin-moderation-summary">
                                     <div><span>Comentários pendentes</span><strong id="admin-mod-comentarios-pendentes">0</strong></div>
                                     <div><span>Avaliações pendentes</span><strong id="admin-mod-avaliacoes-pendentes">0</strong></div>
@@ -462,7 +433,7 @@
                                 </div>
                                 <p id="admin-moderacao-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
                             </section>
-                            <section id="admin-noticias" class="admin-section" data-admin-section-panel="noticias" aria-labelledby="admin-noticias-form-title" hidden>
+                            <section id="admin-noticias" class="admin-section" data-admin-section-panel="noticias" aria-labelledby="admin-nav-noticias" hidden>
                                 <div class="admin-form-card">
                                     <h4 id="admin-noticias-form-title">Cadastrar notícia</h4>
                                     <form id="admin-noticias-form" class="account-form">
