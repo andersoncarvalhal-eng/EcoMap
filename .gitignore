@@ -10,6 +10,7 @@ node_modules/
 # Logs and test output
 *.log
 coverage/
+/test-results/
 
 # Uploads generated at runtime (future API)
 backend/uploads/*

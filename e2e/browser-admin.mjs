@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 const web = 'http://127.0.0.1:5500';
 const api = 'http://localhost:10000/api/v1';
-const docs = new URL('../docs/', import.meta.url);
-const evidence = new URL('evidencias/', docs);
+const resultsDir = new URL('../test-results/', import.meta.url);
+const evidence = new URL('evidencias/', resultsDir);
 const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
 if (!ADMIN_EMAIL || !ADMIN_PASSWORD) throw new Error('Carregue .env.e2e com --env-file.');
 const run = randomUUID().slice(0, 8);
@@ -321,7 +321,7 @@ async function adminSuite(page, visitor) {
 }
 
 async function report() {
-    const path = new URL('NAVEGADOR-ADMIN.md', docs);
+    const path = new URL('NAVEGADOR-ADMIN.md', resultsDir);
     const { readFile } = await import('node:fs/promises');
     const previous = await readFile(path, 'utf8').catch(error => {
         if (error.code !== 'ENOENT') throw error;

@@ -125,7 +125,7 @@ Todas as rotas abaixo exigem `Authorization: Bearer <token>`:
 - Novas notas são registradas como `PENDENTE` e só aparecem publicamente após aprovação.
 - Se o usuário alterar sua nota, ela retorna para a fila de moderação.
 
-Consulte `docs/ECOPONTOS-API.md` para payloads e detalhes.
+Consulte as [rotas de ecopontos](src/routes/ecopontos.routes.js) para os campos aceitos e as validações.
 
 ## Testes
 
