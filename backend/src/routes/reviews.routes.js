@@ -19,6 +19,7 @@ export function createReviewsRouter({ db = pool, secret } = {}) {
   const reviewLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,
+    keyGenerator: (req) => req.auth.userId,
     standardHeaders: true,
     legacyHeaders: false,
     message: {

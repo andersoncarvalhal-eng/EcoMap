@@ -28,22 +28,13 @@ async function requisicaoPublica(path) {
     return payload;
 }
 
-function escaparHtml(valor) {
-    return String(valor ?? "").replace(/[&<>"']/g, (caractere) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[caractere]);
-}
-
 function normalizarEcoponto(item) {
     if (!item || typeof item !== "object") return null;
 
     const lat = Number(item.latitude);
     const lng = Number(item.longitude);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    if (item.latitude == null || item.longitude == null ||
+        !Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180) return null;
 
     return {
         id: item.id,
@@ -107,36 +98,57 @@ let marcadores = [];
 let marcadorUsuario = null;
 let circuloPrecisaoUsuario = null;
 
-const mapa = L.map("mapa", {
-    zoomControl: false,
-    preferCanvas: true,
-    zoomSnap: 0.5,
-    zoomDelta: 0.5,
-    wheelPxPerZoomLevel: 80
-}).setView([-2.53073, -44.30261], 11);
+const listaEcopontos = document.getElementById("consulta-ecopontos");
+const estadoMapa = document.getElementById("estado-mapa");
+const botaoRecarregarEcopontos = document.getElementById("recarregar-ecopontos");
+let mapa = null;
 
-L.control.zoom({ position: "topright" }).addTo(mapa);
-L.control.scale({
-    position: "bottomright",
-    metric: true,
-    imperial: false,
-    maxWidth: 100
-}).addTo(mapa);
+function oferecerListaEcopontos(mensagem) {
+    if (!estadoMapa.textContent) listaEcopontos.open = true;
+    estadoMapa.textContent = mensagem;
+}
 
-// Camada cartográfica pública do OpenStreetMap.
-// A URL oficial evita o endpoint CARTO que passou a devolver tiles "API KEY REQUIRED".
-const camadaCartografica = L.tileLayer(
-    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        minZoom: 4,
-        maxZoom: 19,
-        updateWhenIdle: true,
-        keepBuffer: 2
+try {
+    mapa = window.L?.map("mapa", {
+        zoomControl: false,
+        preferCanvas: true,
+        zoomSnap: 0.5,
+        zoomDelta: 0.5,
+        wheelPxPerZoomLevel: 80
+    }).setView([-2.53073, -44.30261], 11) ?? null;
+
+    if (mapa) {
+        L.control.zoom({ position: "topright" }).addTo(mapa);
+        L.control.scale({ position: "bottomright", imperial: false, maxWidth: 100 }).addTo(mapa);
+        const camada = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            minZoom: 4,
+            maxZoom: 19,
+            updateWhenIdle: true,
+            keepBuffer: 2
+        });
+        camada.on("tileerror", () => {
+            oferecerListaEcopontos("Parte do mapa não carregou. Consulte os ecopontos na lista.");
+        });
+        camada.on("load", () => {
+            const imagens = camada.getContainer()?.querySelectorAll("img");
+            if (imagens?.length && Array.from(imagens).every(img => img.naturalWidth > 0)) {
+                estadoMapa.textContent = "";
+            }
+        });
+        camada.addTo(mapa);
     }
-);
+} catch (erro) {
+    console.warn("Não foi possível iniciar o mapa.", erro);
+    mapa?.remove();
+    mapa = null;
+}
 
-camadaCartografica.addTo(mapa);
+if (!mapa) {
+    document.getElementById("mapa").hidden = true;
+    document.body.classList.add("sem-mapa");
+    oferecerListaEcopontos("Mapa indisponível. Consulte os ecopontos na lista.");
+}
 
 // Pino vetorial EcoMap com símbolo Unicode: não depende da fonte de ícones.
 const ESTILOS_MATERIAIS = Object.freeze({
@@ -211,38 +223,62 @@ function enquadrarEcopontosNoMapa() {
 /* ==========================================================================
    3. RENDERIZAÇÃO DOS PINOS
    ========================================================================== */
-function criarConteudoPopup(ponto, index) {
-    const linkRotaDinamico = `https://www.google.com/maps/dir/?api=1&destination=${ponto.lat},${ponto.lng}`;
-    const nome = escaparHtml(ponto.nome);
-    const endereco = escaparHtml(ponto.endereco);
-    const horario = escaparHtml(ponto.horario);
-    const id = escaparHtml(ponto.id);
-    const favorito = window.EcoMapAuth?.isFavorite?.(ponto.id) === true;
-
-    return `
-        <div class="popup-moderno">
-            <h3>${nome}</h3>
-            <div class="info-linha"><span class="material-symbols-rounded">location_on</span> <span>${endereco}</span></div>
-            <div class="info-linha"><span class="material-symbols-rounded">schedule</span> <span>${horario}</span></div>
-
-            <div class="botoes-popup">
-                <a href="${linkRotaDinamico}" target="_blank" rel="noopener noreferrer" class="btn-rota">
-                    <span class="material-symbols-rounded">directions_car</span> Traçar Rota
-                </a>
-                <button class="btn-secundario btn-favorito" style="height: 44px;" onclick="window.EcoMapAuth && window.EcoMapAuth.toggleFavorite('${id}')">
-                    <span class="material-symbols-rounded">${favorito ? "favorite" : "favorite_border"}</span>
-                    ${favorito ? "Remover dos favoritos" : "Salvar favorito"}
-                </button>
-                <button class="btn-secundario" style="height: 44px;" onclick="abrirAvaliacoes(${index})">
-                    <span class="material-symbols-rounded">star</span> Ver Avaliações
-                </button>
-            </div>
+function criarConteudoPopup(ponto, index, naLista = false) {
+    const card = document.createElement(naLista ? "article" : "div");
+    card.className = "popup-moderno";
+    card.innerHTML = `
+        <h3></h3>
+        <div class="info-linha"><span class="material-symbols-rounded" aria-hidden="true">location_on</span> <span></span></div>
+        <div class="info-linha"><span class="material-symbols-rounded" aria-hidden="true">schedule</span> <span></span></div>
+        <div class="botoes-popup">
+            <a target="_blank" rel="noopener noreferrer" class="btn-rota">Traçar rota (nova aba)</a>
+            <button type="button" class="btn-secundario btn-favorito"></button>
+            <button type="button" class="btn-secundario">Ver avaliações</button>
         </div>
     `;
+    card.querySelector("h3").textContent = ponto.nome;
+    const [endereco, horario] = card.querySelectorAll(".info-linha span:last-child");
+    endereco.textContent = ponto.endereco;
+    horario.textContent = ponto.horario;
+    const materiais = document.createElement("p");
+    const nomes = ponto.materiais.map(codigo =>
+        materiaisDisponiveis.find(material => material.codigo === codigo)?.nome
+        || ESTILOS_MATERIAIS[codigo]?.nome || codigo
+    );
+    materiais.textContent = "Materiais: " + (nomes.join(", ") || "não informados");
+    const acoes = card.querySelector(".botoes-popup");
+    card.insertBefore(materiais, acoes);
+    if (ponto.contato) {
+        const contato = document.createElement("p");
+        contato.textContent = "Contato: " + ponto.contato;
+        card.insertBefore(contato, acoes);
+    }
+    card.querySelector("a").href = "https://www.google.com/maps/dir/?api=1&destination=" + ponto.lat + "," + ponto.lng;
+    const [favorito, avaliar] = card.querySelectorAll("button");
+    atualizarBotaoFavorito(favorito, ponto);
+    favorito.addEventListener("click", () => window.EcoMapAuth?.toggleFavorite?.(ponto.id));
+    avaliar.addEventListener("click", () => abrirAvaliacoes(ponto));
+    if (naLista) {
+        card.id = "consulta-ecoponto-" + index;
+        card.tabIndex = -1;
+    }
+    return card;
+}
+
+function atualizarBotaoFavorito(botao, ponto) {
+    botao.textContent = window.EcoMapAuth?.isFavorite?.(ponto.id)
+        ? "Remover dos favoritos" : "Salvar favorito";
+}
+
+function renderizarListaEcopontos() {
+    const lista = document.getElementById("lista-ecopontos");
+    lista.replaceChildren(...ecopontos.map((ponto, index) => criarConteudoPopup(ponto, index, true)));
+    if (!ecopontos.length) lista.textContent = "Nenhum ecoponto disponível na lista.";
 }
 
 async function carregarEcopontos(filtro = "todos") {
     const numeroRequisicao = ++requisicaoEcopontosAtual;
+    botaoRecarregarEcopontos.hidden = true;
     definirEstadoEcopontos("Carregando ecopontos...");
 
     try {
@@ -276,14 +312,16 @@ async function carregarEcopontos(filtro = "todos") {
         marcadores = [];
         ecopontos = novosEcopontos;
 
-        ecopontos.forEach((ponto, index) => {
+        renderizarListaEcopontos();
+
+        if (mapa) ecopontos.forEach((ponto, index) => {
             const marcador = L.marker([ponto.lat, ponto.lng], {
                 icon: criarIconeEcoponto(ponto),
                 title: ponto.nome,
                 alt: ponto.nome,
                 riseOnHover: true,
                 keyboard: true,
-                autoPanOnFocus: false
+                autoPanOnFocus: true
             }).addTo(mapa);
 
             ponto.marcador = marcador;
@@ -293,8 +331,23 @@ async function carregarEcopontos(filtro = "todos") {
                 autoPan: true,
                 keepInView: true
             });
+            const icone = marcador.getElement();
+            icone?.setAttribute("aria-label", ponto.nome);
+            icone?.addEventListener("keydown", (event) => {
+                if (!["Enter", " "].includes(event.key)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                marcador.openPopup();
+                marcador.getPopup().getElement()?.querySelector("a.btn-rota")?.focus();
+            });
             marcador.on("popupopen", () => {
                 marcador.getElement()?.classList.add("ecomap-marker-aberto");
+            });
+            marcador.getPopup().getContent().addEventListener("keydown", (event) => {
+                if (event.key !== "Escape") return;
+                event.stopPropagation();
+                marcador.closePopup();
+                icone?.focus();
             });
             marcador.on("popupclose", () => {
                 marcador.getElement()?.classList.remove("ecomap-marker-aberto");
@@ -305,6 +358,7 @@ async function carregarEcopontos(filtro = "todos") {
         enquadrarEcopontosNoMapa();
 
         if (usandoCache) {
+            botaoRecarregarEcopontos.hidden = false;
             definirEstadoEcopontos(
                 "API indisponível. Exibindo a última lista salva.",
                 "erro"
@@ -320,6 +374,7 @@ async function carregarEcopontos(filtro = "todos") {
         }
     } catch (erro) {
         if (numeroRequisicao !== requisicaoEcopontosAtual) return;
+        botaoRecarregarEcopontos.hidden = false;
         console.error("Erro ao carregar ecopontos da API:", erro);
         definirEstadoEcopontos(
             "Não foi possível carregar os ecopontos. Verifique sua conexão e tente novamente.",
@@ -341,24 +396,31 @@ const elementosPainel = {
 
 // Alternância de Abas (Tabs)
 function mudarAba(abaId) {
-    document.querySelectorAll('.aba-btn').forEach(btn => btn.classList.remove('ativo'));
+    const destino = document.getElementById(`aba-${abaId}`);
+    if (!destino) return;
+    const focoSaiDaAba = document.activeElement.closest(".conteudo-aba") !== destino &&
+        Boolean(document.activeElement.closest(".conteudo-aba"));
+    document.querySelectorAll(".aba-btn").forEach((btn) => {
+        btn.classList.remove("ativo");
+        btn.removeAttribute("aria-current");
+    });
     document.querySelectorAll('.conteudo-aba').forEach(aba => aba.classList.remove('ativa'));
 
-    document.querySelector(`.aba-btn[onclick="mudarAba('${abaId}')"]`).classList.add('ativo');
-    document.getElementById(`aba-${abaId}`).classList.add('ativa');
+    const botao = document.querySelector(`.aba-btn[onclick="mudarAba('${abaId}')"]`);
+    botao?.classList.add("ativo");
+    botao?.setAttribute("aria-current", "true");
+    destino.classList.add("ativa");
+    if (abaId === "noticias") window.EcoMapNoticias?.loadPublic();
 
     if (window.innerWidth <= 600 && elementosPainel.painel.classList.contains('painel-recolhido')) {
         alternarGaveta();
     }
+    if (focoSaiDaAba) botao?.focus();
 }
 
 // Interações do Filtro
 elementosPainel.selectFiltro.addEventListener('change', (e) => {
     carregarEcopontos(e.target.value);
-    
-    if (window.innerWidth <= 600 && !elementosPainel.painel.classList.contains('painel-recolhido')) {
-        alternarGaveta();
-    }
 });
 
 // Alternância entre telas de Login e Cadastro
@@ -369,52 +431,53 @@ function alternarFormulario(tela) {
     if (tela === 'cadastro') {
         telaLogin.style.display = 'none';
         telaCadastro.style.display = 'block';
+        document.getElementById("cadastro-nome").focus();
     } else {
         telaCadastro.style.display = 'none';
         telaLogin.style.display = 'block';
+        document.getElementById('login-email').focus();
     }
 }
 /* ==========================================================================
    5. LÓGICA DE GEOLOCALIZAÇÃO E ROTAS
    ========================================================================== */
-function centralizarRotaMaisProxima(posicaoUsuario) {
+function selecionarMaisProximo(latitude, longitude) {
+    const rad = Math.PI / 180;
     let menorDistancia = Infinity;
-    let ecopontoMaisProximo = null;
-
-    // Busca matemática do Ecoponto ativo mais próximo
-    ecopontos.forEach(ponto => {
-        if (ponto.marcador && mapa.hasLayer(ponto.marcador)) {
-            const posicaoEcoponto = L.latLng(ponto.lat, ponto.lng);
-            const distancia = posicaoUsuario.distanceTo(posicaoEcoponto);
-
-            if (distancia < menorDistancia) {
-                menorDistancia = distancia;
-                ecopontoMaisProximo = ponto;
-            }
+    let maisProximo = null;
+    for (const ponto of ecopontos) {
+        // A comparação do termo de haversine dispensa converter para metros.
+        const distancia = Math.sin((ponto.lat - latitude) * rad / 2) ** 2 +
+            Math.cos(latitude * rad) * Math.cos(ponto.lat * rad) *
+            Math.sin((ponto.lng - longitude) * rad / 2) ** 2;
+        if (distancia < menorDistancia) {
+            menorDistancia = distancia;
+            maisProximo = ponto;
         }
-    });
+    }
+    return maisProximo;
+}
 
-    if (ecopontoMaisProximo) {
-        const areaVisivel = L.latLngBounds([posicaoUsuario, [ecopontoMaisProximo.lat, ecopontoMaisProximo.lng]]);
-        
-        const painel = document.getElementById("painel");
-        const compensacaoTela = window.innerWidth > 600
-            ? {
-                paddingTopLeft: [Math.ceil((painel?.getBoundingClientRect().width || 420) + 42), 48],
-                paddingBottomRight: [36, 36],
-                maxZoom: 14
-            }
-            : {
-                paddingTopLeft: [20, 24],
-                paddingBottomRight: [20, 112],
-                maxZoom: 14
-            };
-
-        mapa.fitBounds(areaVisivel, compensacaoTela);
-
-        setTimeout(() => ecopontoMaisProximo.marcador.openPopup(), 500);
+function mostrarPosicaoNoMapa(latitude, longitude, precisao, ponto) {
+    if (!mapa) return;
+    const posicao = L.latLng(latitude, longitude);
+    marcadorUsuario?.remove();
+    circuloPrecisaoUsuario?.remove();
+    if (Number.isFinite(precisao) && precisao > 0 && precisao <= 5000) {
+        circuloPrecisaoUsuario = L.circle(posicao, {
+            radius: precisao, color: "#3978bd", fillOpacity: 0.09, interactive: false
+        }).addTo(mapa);
+    }
+    marcadorUsuario = L.circleMarker(posicao, {
+        radius: 8, fillColor: "#3978bd", color: "#fff", fillOpacity: 1
+    }).addTo(mapa).bindPopup("<strong>Você está aqui</strong>");
+    if (ponto?.marcador) {
+        mapa.fitBounds([posicao, [ponto.lat, ponto.lng]], {
+            ...obterEspacamentoEnquadramentoMapa(), maxZoom: 14, animate: false
+        });
+        ponto.marcador.openPopup();
     } else {
-        mapa.setView(posicaoUsuario, 14);
+        mapa.setView(posicao, 14);
         marcadorUsuario.openPopup();
     }
 }
@@ -459,13 +522,13 @@ async function consultarPermissaoGeolocalizacao() {
 
 function mensagemErroGeolocalizacao(erro) {
     if (erro?.code === 1) {
-        return "O acesso à localização foi negado. No Chrome ou Edge, clique no ícone à esquerda do endereço do site, abra Configurações do site, altere Localização para Permitir e recarregue a página. Confira também se a Localização do Windows está ativada.";
+        return "O acesso à localização foi negado. Permita a localização nas configurações do site ou consulte a lista de ecopontos.";
     }
     if (erro?.code === 2) {
-        return "O Windows ou o dispositivo não conseguiu determinar sua posição. Ative Configurações > Privacidade e segurança > Localização no Windows e tente novamente.";
+        return "O dispositivo não conseguiu determinar sua posição. Confira se a localização está ativada ou consulte a lista.";
     }
     if (erro?.code === 3) {
-        return "A localização demorou mais que o esperado. Confira a conexão, os serviços de localização do Windows e tente novamente.";
+        return "A localização demorou mais que o esperado. Tente novamente ou consulte a lista.";
     }
     return "Não foi possível obter sua localização. Confira as permissões do navegador, o HTTPS e os serviços de localização do dispositivo.";
 }
@@ -500,7 +563,7 @@ elementosPainel.btnLocalizacao.addEventListener("click", async function() {
     try {
         if (politicaBloqueiaGeolocalizacao()) {
             definirEstadoLocalizacao(
-                "A política de segurança do servidor que hospeda esta página está bloqueando a geolocalização. É necessário permitir geolocation para a origem do EcoMap no cabeçalho Permissions-Policy do site.",
+                "A localização não está disponível nesta página. Consulte os ecopontos pela lista.",
                 "erro"
             );
             restaurarBotaoLocalizacao(botao, htmlOriginal);
@@ -509,6 +572,7 @@ elementosPainel.btnLocalizacao.addEventListener("click", async function() {
 
         const estadoPermissao = await consultarPermissaoGeolocalizacao();
         if (estadoPermissao === "denied") {
+            listaEcopontos.open = true;
             definirEstadoLocalizacao(
                 "O Chrome ou Edge está com a localização bloqueada para este site. Clique no ícone ao lado do endereço, abra Configurações do site, mude Localização para Permitir e recarregue o EcoMap.",
                 "erro"
@@ -534,62 +598,36 @@ elementosPainel.btnLocalizacao.addEventListener("click", async function() {
                     return;
                 }
 
-                const posicaoUsuario = L.latLng(latitude, longitude);
-
-                if (marcadorUsuario) mapa.removeLayer(marcadorUsuario);
-                if (circuloPrecisaoUsuario) mapa.removeLayer(circuloPrecisaoUsuario);
-
-                if (Number.isFinite(precisao) && precisao > 0 && precisao <= 5000) {
-                    circuloPrecisaoUsuario = L.circle(posicaoUsuario, {
-                        radius: precisao,
-                        color: "#3978bd",
-                        weight: 1.5,
-                        opacity: 0.7,
-                        fillColor: "#3978bd",
-                        fillOpacity: 0.09,
-                        interactive: false
-                    }).addTo(mapa);
-                }
-
-                marcadorUsuario = L.circleMarker(posicaoUsuario, {
-                    radius: 8,
-                    fillColor: "#3978bd",
-                    color: "#ffffff",
-                    weight: 3,
-                    opacity: 1,
-                    fillOpacity: 1
-                }).addTo(mapa).bindPopup("<strong>Você está aqui</strong>");
-
+                const ponto = selecionarMaisProximo(latitude, longitude);
                 try {
-                    centralizarRotaMaisProxima(posicaoUsuario);
-                } catch (erroMapa) {
-                    console.error("EcoMap: não foi possível enquadrar o ecoponto mais próximo.", erroMapa);
-                    mapa.setView(posicaoUsuario, 14);
-                    marcadorUsuario.openPopup();
+                    mostrarPosicaoNoMapa(latitude, longitude, precisao, ponto);
+                } catch (erro) {
+                    oferecerListaEcopontos("Não foi possível atualizar o mapa. Consulte a lista.");
+                }
+                if (ponto) {
+                    document.querySelector(".ecoponto-proximo")?.classList.remove("ecoponto-proximo");
+                    document.getElementById("consulta-ecoponto-" + ecopontos.indexOf(ponto))?.classList.add("ecoponto-proximo");
+                    listaEcopontos.open = true;
                 }
 
                 const precisaoTexto = Number.isFinite(precisao) && precisao > 0
                     ? " (precisão aproximada de " + Math.round(precisao) + " m)"
                     : "";
-                const tipoEstado = Number.isFinite(precisao) && precisao > 1500
-                    ? "aviso"
-                    : "sucesso";
-
                 definirEstadoLocalizacao(
-                    "Localização encontrada" + precisaoTexto + ". O ecoponto mais próximo foi destacado.",
-                    tipoEstado
+                    "Localização encontrada" + precisaoTexto + ". " + (ponto
+                        ? "Ecoponto mais próximo na seleção atual: " + ponto.nome + "."
+                        : "Nenhum ecoponto está disponível na seleção atual."),
+                    precisao > 1500 ? "aviso" : "sucesso"
                 );
 
                 restaurarBotaoLocalizacao(botao, htmlOriginal);
-                if (window.innerWidth <= 600 && !elementosPainel.painel.classList.contains("painel-recolhido")) {
-                    alternarGaveta();
-                }
             },
             (erro) => {
                 console.warn("EcoMap: falha ao obter localização do dispositivo.", {
                     code: erro?.code,
                     message: erro?.message
                 });
+                listaEcopontos.open = true;
                 definirEstadoLocalizacao(mensagemErroGeolocalizacao(erro), "erro");
                 restaurarBotaoLocalizacao(botao, htmlOriginal);
             },
@@ -614,6 +652,7 @@ elementosPainel.btnLocalizacao.addEventListener("click", async function() {
    ========================================================================== */
 function atualizarAcessibilidadeGaveta() {
     const recolhido = elementosPainel.painel.classList.contains('painel-recolhido');
+    document.querySelectorAll(".abas-nav, .conteudo-aba").forEach((secao) => { secao.inert = recolhido; });
     elementosPainel.btnTogglePainel.setAttribute('aria-expanded', String(!recolhido));
     elementosPainel.btnTogglePainel.setAttribute(
         'aria-label',
@@ -622,7 +661,7 @@ function atualizarAcessibilidadeGaveta() {
 }
 
 function alternarGaveta() {
-    if (window.innerWidth <= 600) {
+    if (window.innerWidth <= 600 && mapa) {
         elementosPainel.painel.classList.toggle('painel-recolhido');
         document.body.classList.toggle('is-recolhido');
         atualizarAcessibilidadeGaveta();
@@ -630,20 +669,23 @@ function alternarGaveta() {
 }
 
 function checarTamanhoTela() {
-    const mobile = window.innerWidth <= 600;
+    const mobile = window.innerWidth <= 600 && Boolean(mapa);
     elementosPainel.painel.classList.toggle('painel-recolhido', mobile);
     document.body.classList.toggle('is-recolhido', mobile);
     atualizarAcessibilidadeGaveta();
 
     window.requestAnimationFrame(() => {
-        mapa.invalidateSize({ pan: false });
+        mapa?.invalidateSize({ pan: false });
     });
 }
 
 elementosPainel.btnTogglePainel.addEventListener('click', alternarGaveta);
 
-window.addEventListener('load', checarTamanhoTela);
-window.addEventListener('resize', checarTamanhoTela);
+// O script está no fim do body. Não recolha a gaveta novamente quando o
+// último tile ou a fonte terminar de carregar depois da interação por teclado.
+checarTamanhoTela();
+window.matchMedia("(max-width: 600px)").addEventListener("change", checarTamanhoTela);
+botaoRecarregarEcopontos.addEventListener("click", inicializarMapa);
 
 // Carrega materiais e ecopontos diretamente da API/PostgreSQL.
 async function inicializarMapa() {
@@ -769,7 +811,7 @@ function renderizarAvaliacoes(ponto, avaliacoes, container) {
     });
 }
 
-function mostrarErroCarregamento(container, indexEcoponto) {
+function mostrarErroCarregamento(container, ponto) {
     container.replaceChildren();
     container.setAttribute("aria-busy", "false");
     container.appendChild(
@@ -783,7 +825,7 @@ function mostrarErroCarregamento(container, indexEcoponto) {
     botaoTentarNovamente.type = "button";
     botaoTentarNovamente.className = "btn-secundario btn-tentar-novamente";
     botaoTentarNovamente.textContent = "Tentar novamente";
-    botaoTentarNovamente.addEventListener("click", () => abrirAvaliacoes(indexEcoponto));
+    botaoTentarNovamente.addEventListener("click", () => abrirAvaliacoes(ponto));
     container.appendChild(botaoTentarNovamente);
 }
 
@@ -794,11 +836,8 @@ function mostrarMensagemAvaliacao(texto, tipo = "") {
     mensagem.setAttribute("role", tipo === "erro" ? "alert" : "status");
 }
 
-async function abrirAvaliacoes(indexEcoponto) {
-    const ponto = ecopontos[indexEcoponto];
-    if (!ponto) return;
-
-    ecopontoEmAvaliacao = indexEcoponto;
+async function abrirAvaliacoes(ponto) {
+    ecopontoEmAvaliacao = ponto;
     document.getElementById("titulo-avaliacoes").textContent = ponto.nome;
     document.getElementById("texto-avaliacao").value = "";
     mostrarMensagemAvaliacao("");
@@ -810,7 +849,10 @@ async function abrirAvaliacoes(indexEcoponto) {
     container.setAttribute("aria-busy", "true");
     container.replaceChildren(criarMensagemEstado("Carregando avaliações..."));
 
-    document.querySelectorAll(".aba-btn").forEach((btn) => btn.classList.remove("ativo"));
+    document.querySelectorAll(".aba-btn").forEach((btn) => {
+        btn.classList.remove("ativo");
+        btn.removeAttribute("aria-current");
+    });
     document.querySelectorAll(".conteudo-aba").forEach((aba) => aba.classList.remove("ativa"));
     document.getElementById("aba-avaliacoes").classList.add("ativa");
 
@@ -818,6 +860,7 @@ async function abrirAvaliacoes(indexEcoponto) {
         alternarGaveta();
     }
 
+    document.getElementById("titulo-avaliacoes").focus();
     try {
         const payload = await requisicaoPublica(
             "/ecopontos/" + encodeURIComponent(ponto.id) + "/avaliacoes"
@@ -832,7 +875,7 @@ async function abrirAvaliacoes(indexEcoponto) {
     } catch (erro) {
         if (numeroRequisicao !== requisicaoAvaliacoesAtual) return;
         console.error("Erro ao carregar avaliações:", erro);
-        mostrarErroCarregamento(container, indexEcoponto);
+        mostrarErroCarregamento(container, ponto);
     }
 }
 
@@ -860,8 +903,7 @@ window.addEventListener("ecomap:account-updated", (event) => {
 
     if (retornarParaAvaliacaoAposLogin && event.detail?.user && ecopontoEmAvaliacao !== null) {
         retornarParaAvaliacaoAposLogin = false;
-        const indexAtual = ecopontoEmAvaliacao;
-        abrirAvaliacoes(indexAtual).then(() => {
+        abrirAvaliacoes(ecopontoEmAvaliacao).then(() => {
             mostrarMensagemAvaliacao(
                 "Você entrou na sua conta. Agora pode enviar sua avaliação.",
                 "sucesso"
@@ -890,7 +932,7 @@ document.getElementById("btn-enviar-avaliacao").addEventListener("click", async 
         return;
     }
 
-    const ponto = ecopontos[ecopontoEmAvaliacao];
+    const ponto = ecopontoEmAvaliacao;
     const texto = document.getElementById("texto-avaliacao").value.trim();
     const botao = event.currentTarget;
     botao.disabled = true;
@@ -905,8 +947,8 @@ document.getElementById("btn-enviar-avaliacao").addEventListener("click", async 
             }
         );
 
-        const indexAtual = ecopontoEmAvaliacao;
-        await abrirAvaliacoes(indexAtual);
+        if (ecopontoEmAvaliacao !== ponto || !document.getElementById("aba-avaliacoes").classList.contains("ativa")) return;
+        await abrirAvaliacoes(ponto);
         mostrarMensagemAvaliacao(
             result.message || "Sua avaliação foi enviada para moderação.",
             "sucesso"
@@ -924,10 +966,12 @@ document.getElementById("btn-enviar-avaliacao").addEventListener("click", async 
 });
 
 function atualizarPopupsEcopontos() {
-    ecopontos.forEach((ponto, index) => {
-        if (ponto.marcador) {
-            ponto.marcador.setPopupContent(criarConteudoPopup(ponto, index));
-        }
+    document.querySelectorAll("#lista-ecopontos .btn-favorito").forEach((botao, index) => {
+        atualizarBotaoFavorito(botao, ecopontos[index]);
+    });
+    ecopontos.forEach((ponto) => {
+        const botao = ponto.marcador?.getPopup().getContent().querySelector(".btn-favorito");
+        if (botao) atualizarBotaoFavorito(botao, ponto);
     });
 }
 
@@ -943,7 +987,25 @@ window.EcoMapMap = {
         if (!ponto) return;
 
         mudarAba('mapa');
-        mapa.setView([ponto.lat, ponto.lng], 15);
-        if (ponto.marcador) ponto.marcador.openPopup();
+        if (mapa && ponto.marcador && !estadoMapa.textContent) {
+            mapa.setView([ponto.lat, ponto.lng], 15);
+            ponto.marcador.openPopup();
+            ponto.marcador.getPopup().getElement()?.querySelector("a.btn-rota")?.focus();
+        } else {
+            listaEcopontos.open = true;
+            document.getElementById("consulta-ecoponto-" + ecopontos.indexOf(ponto))?.focus();
+        }
     }
 };
+
+function confirmarAcao(mensagem) {
+    const dialogo = document.getElementById("confirmacao");
+    if (dialogo.open) return Promise.resolve(false);
+
+    document.getElementById("confirmacao-texto").textContent = mensagem;
+    dialogo.returnValue = "";
+    dialogo.showModal();
+    return new Promise((resolve) => {
+        dialogo.addEventListener("close", () => resolve(dialogo.returnValue === "confirmar"), { once: true });
+    });
+}

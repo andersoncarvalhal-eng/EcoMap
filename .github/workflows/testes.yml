@@ -22,6 +22,17 @@ jobs:
   testes:
     name: Testes da API
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ecomap_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
@@ -35,11 +46,7 @@ jobs:
 
       - name: Verificar sintaxe do frontend
         run: |
-          node --check frontend/config.js
-          node --check frontend/script.js
-          node --check frontend/auth.js
-          node --check frontend/account.js
-          node --check frontend/admin.js
+          for file in frontend/*.js; do node --check "$file"; done
 
       - name: Instalar dependências
         working-directory: backend
@@ -48,3 +55,9 @@ jobs:
       - name: Executar testes
         working-directory: backend
         run: npm test
+
+      - name: Integração HTTP com PostgreSQL real
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://postgres@127.0.0.1:5432/ecomap_test
+        run: node --test integration/postgres.mjs

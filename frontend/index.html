@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="refinamento-visual.css">
     <link rel="stylesheet" href="polimento-profissional.css">
+    <link rel="stylesheet" href="noticias.css">
 </head>
 <body>
 
@@ -39,15 +40,16 @@
             </header>
 
             <!-- Navegação -->
-            <nav class="abas-nav">
-                <button class="aba-btn ativo" onclick="mudarAba('mapa')">
-                    <span class="material-symbols-rounded">explore</span> Explorar
+            <nav class="abas-nav" aria-label="Navegação principal">
+                <button class="aba-btn ativo" aria-current="true" onclick="mudarAba('mapa')">
+                    <span class="material-symbols-rounded" aria-hidden="true">explore</span> Explorar
                 </button>
                 <button class="aba-btn" onclick="mudarAba('info')">
-                    <span class="material-symbols-rounded">info</span> Sobre
+                    <span class="material-symbols-rounded" aria-hidden="true">info</span> Sobre
                 </button>
+                <button type="button" class="aba-btn" aria-controls="aba-noticias" onclick="mudarAba('noticias')">Notícias</button>
                 <button id="aba-login-btn" class="aba-btn" onclick="mudarAba('login')">
-                    <span class="material-symbols-rounded">person</span> <span id="aba-login-label">Entrar</span>
+                    <span class="material-symbols-rounded" aria-hidden="true">person</span> <span id="aba-login-label">Entrar</span>
                 </button>
             </nav>
 
@@ -55,7 +57,7 @@
             <section id="aba-mapa" class="conteudo-aba ativa">
                 <div class="filtros">
                     <button id="btn-localizacao" class="btn-secundario">
-                        <span class="material-symbols-rounded">my_location</span> Buscar perto de mim
+                        <span class="material-symbols-rounded" aria-hidden="true">my_location</span> Buscar perto de mim
                     </button>
                     <p id="estado-localizacao" class="mensagem-feedback estado-localizacao" role="status" aria-live="polite" hidden></p>
 
@@ -80,13 +82,19 @@
                         <p>Ao filtrar um material, os marcadores destacam essa categoria.</p>
                     </details>
                     <p id="estado-ecopontos" class="mensagem-feedback" role="status" aria-live="polite">Carregando ecopontos...</p>
+                    <p id="estado-mapa" class="mensagem-feedback" role="status"></p>
+                    <button type="button" id="recarregar-ecopontos" class="btn-secundario" hidden>Tentar carregar ecopontos novamente</button>
+                    <details id="consulta-ecopontos">
+                        <summary>Consultar lista de ecopontos</summary>
+                        <div id="lista-ecopontos" class="account-list"></div>
+                    </details>
                 </div>
             </section>
 
             <!-- CONTEÚDO 2: Informações -->
-            <section id="aba-info" class="conteudo-aba">
+            <section id="aba-info" class="conteudo-aba" aria-labelledby="titulo-info" tabindex="0">
                 <div class="info-texto">
-                    <h2>Como funcionam?</h2>
+                    <h2 id="titulo-info">Como funcionam?</h2>
                     <p>Os Ecopontos são pontos de entrega voluntária de pequenos volumes, distribuídos por diversos bairros da cidade. O objetivo é garantir um local para a destinação adequada dos resíduos que não são recolhidos pela coleta porta a porta (Lei Federal 12.305/2010).</p>
 
                     <h3>O que são resíduos recicláveis?</h3>
@@ -99,19 +107,19 @@
                     <p><strong><span class="material-symbols-rounded" style="font-size:16px; vertical-align:middle;">schedule</span> Horário:</strong> Segunda a sábado, das 7h às 19h.</p>
                     
                     <ul class="lista-regras">
-                        <li><span class="material-symbols-rounded">tv</span> <div><strong>Eletrônicos:</strong> até 3 unidades</div></li>
-                        <li><span class="material-symbols-rounded">construction</span> <div><strong>Entulho:</strong> até 2m³ (caixa d'água de 2.000L)</div></li>
-                        <li><span class="material-symbols-rounded">carpenter</span> <div><strong>Madeiras:</strong> até 2m³</div></li>
-                        <li><span class="material-symbols-rounded">oil_barrel</span> <div><strong>Óleo de cozinha:</strong> até 6 litros</div></li>
-                        <li><span class="material-symbols-rounded">tire_repair</span> <div><strong>Pneus:</strong> até 4 unidades</div></li>
-                        <li><span class="material-symbols-rounded">eco</span> <div><strong>Podas e Capina:</strong> até 2m³</div></li>
-                        <li><span class="material-symbols-rounded">recycling</span> <div><strong>Recicláveis:</strong> até 300 litros (3 sacos grandes)</div></li>
-                        <li><span class="material-symbols-rounded">chair</span> <div><strong>Volumosos:</strong> móveis, sofás, colchão (até 2 volumes)</div></li>
+                        <li><span class="material-symbols-rounded" aria-hidden="true">tv</span> <div><strong>Eletrônicos:</strong> até 3 unidades</div></li>
+                        <li><span class="material-symbols-rounded" aria-hidden="true">construction</span> <div><strong>Entulho:</strong> até 2m³ (caixa d'água de 2.000L)</div></li>
+                        <li><span class="material-symbols-rounded" aria-hidden="true">carpenter</span> <div><strong>Madeiras:</strong> até 2m³</div></li>
+                        <li><span class="material-symbols-rounded" aria-hidden="true">oil_barrel</span> <div><strong>Óleo de cozinha:</strong> até 6 litros</div></li>
+                        <li><span class="material-symbols-rounded" aria-hidden="true">tire_repair</span> <div><strong>Pneus:</strong> até 4 unidades</div></li>
+                        <li><span class="material-symbols-rounded" aria-hidden="true">eco</span> <div><strong>Podas e Capina:</strong> até 2m³</div></li>
+                        <li><span class="material-symbols-rounded" aria-hidden="true">recycling</span> <div><strong>Recicláveis:</strong> até 300 litros (3 sacos grandes)</div></li>
+                        <li><span class="material-symbols-rounded" aria-hidden="true">chair</span> <div><strong>Volumosos:</strong> móveis, sofás, colchão (até 2 volumes)</div></li>
                     </ul>
 
                     <div class="alerta-proibido">
                         <div class="alerta-header">
-                            <span class="material-symbols-rounded">block</span>
+                            <span class="material-symbols-rounded" aria-hidden="true">block</span>
                             <h3>NÃO pode ser entregue:</h3>
                         </div>
                         <p>Lixo doméstico, animais mortos, resíduos hospitalares e contaminantes (pilhas, baterias, lâmpadas, tonner, celulares).</p>
@@ -120,7 +128,14 @@
                 </div>
             </section>
 
-           <!-- CONTEÚDO 3: Login e Cadastro -->
+            <section id="aba-noticias" class="conteudo-aba info-texto" aria-labelledby="noticias-titulo">
+                <h2 id="noticias-titulo">Notícias</h2>
+                <p id="noticias-status" class="mensagem-feedback" role="status"></p>
+                <button type="button" id="noticias-repetir" class="btn-secundario" hidden>Tentar novamente</button>
+                <div id="noticias-lista" class="noticias-lista" aria-busy="false"></div>
+            </section>
+
+            <!-- Login e cadastro -->
             <section id="aba-login" class="conteudo-aba">
                 
                 <!-- TELA DE LOGIN (Visível por padrão) -->
@@ -134,6 +149,7 @@
                         <label class="campo-label" for="login-senha">Senha</label>
                         <input id="login-senha" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" class="input-form" maxlength="128" required>
                         <p id="mensagem-login" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                        <button type="button" id="revalidar-sessao" class="btn-secundario" hidden>Verificar sessão novamente</button>
                         <button type="submit" class="btn-primario">Entrar</button>
                     </form>
                     
@@ -177,12 +193,12 @@
 
                     <div class="account-stats" aria-label="Resumo da sua atividade">
                         <button type="button" class="account-stat" data-account-view="favorites">
-                            <span class="material-symbols-rounded">favorite</span>
+                            <span class="material-symbols-rounded" aria-hidden="true">favorite</span>
                             <strong id="resumo-favoritos">0</strong>
                             <span>Favoritos</span>
                         </button>
                         <button type="button" class="account-stat" data-account-view="reviews">
-                            <span class="material-symbols-rounded">star</span>
+                            <span class="material-symbols-rounded" aria-hidden="true">star</span>
                             <strong id="resumo-avaliacoes">0</strong>
                             <span>Avaliações</span>
                         </button>
@@ -190,22 +206,22 @@
 
                     <nav class="account-nav" aria-label="Navegação da conta">
                         <button type="button" class="account-nav-btn ativo" data-account-view="overview" aria-pressed="true">
-                            <span class="material-symbols-rounded">dashboard</span> Resumo
+                            <span class="material-symbols-rounded" aria-hidden="true">dashboard</span> Resumo
                         </button>
                         <button type="button" class="account-nav-btn" data-account-view="profile" aria-pressed="false">
-                            <span class="material-symbols-rounded">person</span> Perfil
+                            <span class="material-symbols-rounded" aria-hidden="true">person</span> Perfil
                         </button>
                         <button type="button" class="account-nav-btn" data-account-view="favorites" aria-pressed="false">
-                            <span class="material-symbols-rounded">favorite</span> Favoritos
+                            <span class="material-symbols-rounded" aria-hidden="true">favorite</span> Favoritos
                         </button>
                         <button type="button" class="account-nav-btn" data-account-view="reviews" aria-pressed="false">
-                            <span class="material-symbols-rounded">star</span> Avaliações
+                            <span class="material-symbols-rounded" aria-hidden="true">star</span> Avaliações
                         </button>
                         <button type="button" id="btn-admin-tab" class="account-nav-btn" data-account-view="admin" aria-pressed="false" hidden>
-                            <span class="material-symbols-rounded">admin_panel_settings</span> Administração
+                            <span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span> Administração
                         </button>
                         <button type="button" class="account-nav-btn" data-account-view="security" aria-pressed="false">
-                            <span class="material-symbols-rounded">shield</span> Segurança
+                            <span class="material-symbols-rounded" aria-hidden="true">shield</span> Segurança
                         </button>
                     </nav>
 
@@ -218,21 +234,21 @@
                                 </div>
                             </div>
                             <button type="button" class="account-action-card" data-open-account-view="profile">
-                                <span class="account-action-icon"><span class="material-symbols-rounded">manage_accounts</span></span>
+                                <span class="account-action-icon"><span class="material-symbols-rounded" aria-hidden="true">manage_accounts</span></span>
                                 <span><strong>Meus dados</strong><small>Confira e atualize seu nome e telefone.</small></span>
-                                <span class="material-symbols-rounded">chevron_right</span>
+                                <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
                             </button>
                             <button type="button" class="account-action-card" data-open-account-view="favorites">
-                                <span class="account-action-icon"><span class="material-symbols-rounded">favorite</span></span>
+                                <span class="account-action-icon"><span class="material-symbols-rounded" aria-hidden="true">favorite</span></span>
                                 <span><strong>Meus ecopontos favoritos</strong><small>Acesse rapidamente os locais que salvou.</small></span>
-                                <span class="material-symbols-rounded">chevron_right</span>
+                                <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
                             </button>
                             <button type="button" class="account-action-card" data-open-account-view="reviews">
-                                <span class="account-action-icon"><span class="material-symbols-rounded">rate_review</span></span>
+                                <span class="account-action-icon"><span class="material-symbols-rounded" aria-hidden="true">rate_review</span></span>
                                 <span><strong>Minhas avaliações</strong><small>Consulte suas notas e comentários.</small></span>
-                                <span class="material-symbols-rounded">chevron_right</span>
+                                <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
                             </button>
-                            <p class="account-privacy-note"><span class="material-symbols-rounded">lock</span> Seus dados de conta são acessados somente com sua sessão autenticada.</p>
+                            <p class="account-privacy-note"><span class="material-symbols-rounded" aria-hidden="true">lock</span> Seus dados de conta são acessados somente com sua sessão autenticada.</p>
                         </section>
 
                         <section class="account-view" data-account-panel="profile" hidden>
@@ -248,6 +264,7 @@
                                 <label class="campo-label" for="perfil-telefone">Telefone (opcional)</label>
                                 <input id="perfil-telefone" class="input-form" name="telefone" type="tel" maxlength="30" autocomplete="tel" placeholder="(98) 99999-9999">
                                 <p id="mensagem-perfil" class="mensagem-feedback" role="status" aria-live="polite"></p>
+                                <button type="button" id="perfil-repetir" class="btn-secundario" hidden>Tentar carregar meus dados novamente</button>
                                 <button type="submit" class="btn-primario">Salvar alterações</button>
                             </form>
                         </section>
@@ -283,6 +300,7 @@
                                 <button type="button" class="admin-subnav-btn" data-admin-section="ecopontos" aria-pressed="false">Ecopontos</button>
                                 <button type="button" class="admin-subnav-btn" data-admin-section="usuarios" aria-pressed="false">Usuários</button>
                                 <button type="button" class="admin-subnav-btn" data-admin-section="moderacao" aria-pressed="false">Moderação</button>
+                                <button type="button" class="admin-subnav-btn" data-admin-section="noticias" aria-controls="admin-noticias" aria-pressed="false">Notícias</button>
                             </nav>
 
                             <section class="admin-section" data-admin-section-panel="dashboard">
@@ -448,6 +466,28 @@
                                 </div>
                                 <p id="admin-moderacao-message" class="mensagem-feedback" role="status" aria-live="polite"></p>
                             </section>
+                            <section id="admin-noticias" class="admin-section" data-admin-section-panel="noticias" aria-labelledby="admin-noticias-form-title" hidden>
+                                <div class="admin-form-card">
+                                    <h4 id="admin-noticias-form-title">Cadastrar notícia</h4>
+                                    <form id="admin-noticias-form" class="account-form">
+                                        <label class="campo-label" for="admin-noticia-titulo">Título</label>
+                                        <input id="admin-noticia-titulo" name="titulo" class="input-form" maxlength="200" required>
+                                        <label class="campo-label" for="admin-noticia-resumo">Resumo</label>
+                                        <textarea id="admin-noticia-resumo" name="resumo" class="input-form" rows="4" maxlength="500" required></textarea>
+                                        <label class="campo-label" for="admin-noticia-imagem">URL da imagem (HTTP ou HTTPS)</label>
+                                        <input id="admin-noticia-imagem" name="imagem_url" class="input-form" type="url" maxlength="2048" required>
+                                        <div class="admin-form-actions">
+                                            <button type="submit" class="btn-primario">Cadastrar notícia</button>
+                                            <button type="button" id="admin-noticias-cancelar" class="btn-secundario" hidden>Cancelar edição</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <p id="admin-noticias-feedback" class="mensagem-feedback" role="status"></p>
+                                <h4>Notícias cadastradas</h4>
+                                <p id="admin-noticias-status" class="mensagem-feedback" role="status"></p>
+                                <button type="button" id="admin-noticias-repetir" class="btn-secundario" hidden>Tentar novamente</button>
+                                <div id="admin-noticias-lista" class="noticias-lista" aria-busy="false"></div>
+                            </section>
                         </section>
 
                         <section class="account-view" data-account-panel="security" hidden>
@@ -469,7 +509,7 @@
 
                     <p id="mensagem-conta" class="mensagem-feedback account-message" role="status" aria-live="polite"></p>
                     <button type="button" id="btn-sair" class="btn-sair-conta">
-                        <span class="material-symbols-rounded">logout</span> Sair da conta
+                        <span class="material-symbols-rounded" aria-hidden="true">logout</span> Sair da conta
                     </button>
                 </div>
             </section>
@@ -477,9 +517,9 @@
             <section id="aba-avaliacoes" class="conteudo-aba">
                 <div class="header-avaliacoes">
                     <button type="button" class="btn-voltar" aria-label="Voltar para o mapa" onclick="mudarAba('mapa')">
-                        <span class="material-symbols-rounded">arrow_back</span>
+                        <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
                     </button>
-                    <h2 id="titulo-avaliacoes">Nome do Ecoponto</h2>
+                    <h2 id="titulo-avaliacoes" tabindex="-1">Nome do Ecoponto</h2>
                 </div>
                 
                 <div class="lista-avaliacoes" id="container-comentarios" aria-label="Lista de avaliações" aria-live="polite" aria-busy="false">
@@ -513,8 +553,19 @@
         </aside>
 
         <!-- Container de Renderização do Mapa -->
-        <div id="mapa"></div>
+        <div id="mapa" role="region" aria-label="Mapa interativo de ecopontos"></div>
     </main>
+
+    <dialog id="confirmacao" aria-labelledby="confirmacao-titulo" aria-describedby="confirmacao-texto">
+        <form method="dialog">
+            <h2 id="confirmacao-titulo">Confirmar ação</h2>
+            <p id="confirmacao-texto"></p>
+            <div class="admin-list-actions">
+                <button class="btn-secundario" value="cancelar" autofocus>Cancelar</button>
+                <button class="btn-primario" value="confirmar">Confirmar</button>
+            </div>
+        </form>
+    </dialog>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="config.js"></script>
@@ -522,5 +573,6 @@
     <script src="auth.js"></script>
     <script src="account.js"></script>
     <script src="admin.js"></script>
+    <script src="noticias.js"></script>
 </body>
 </html>
